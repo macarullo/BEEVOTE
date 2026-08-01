@@ -1,0 +1,206 @@
+<div class="bv-page">
+    <div class="bv-page-header">
+        <h1 class="bv-page-title">Infrastructure Overview</h1>
+        <p>Global system health and node synchronization metrics.</p>
+    </div>
+
+    <!-- Primary Stats Grid -->
+    <div class="bv-grid-3 mb-12">
+        <div class="bv-card">
+            <div class="bv-card__body">
+                <div class="bv-card__header">
+                    <div class="bv-card__icon" style="background: rgba(59,130,246,0.1); color: #3b82f6;">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                    <h3 class="bv-card__title">Global Voters</h3>
+                </div>
+                <div>
+                    <div class="bv-card__stat"><%= stats.totalUsers || 0 %></div>
+                    <p class="bv-card__meta" style="color: #22c55e;">
+                        Verified
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bv-card">
+            <div class="bv-card__body">
+                <div class="bv-card__header">
+                    <div class="bv-card__icon" style="background: rgba(16,185,129,0.1); color: #22c55e;">
+                        <i class="fa-solid fa-square-poll-vertical"></i>
+                    </div>
+                    <h3 class="bv-card__title">Total Votes</h3>
+                </div>
+                <div>
+                    <div class="bv-card__stat"><%= stats.totalVotes || 0 %></div>
+                    <div class="flex items-center gap-2 mt-1">
+                        <span class="bv-card__meta">Operational</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bv-card">
+            <div class="bv-card__body">
+                <div class="bv-card__header">
+                    <div class="bv-card__icon" style="background: rgba(99,102,241,0.1); color: #818cf8;">
+                        <i class="fa-solid fa-database"></i>
+                    </div>
+                    <h3 class="bv-card__title">Node Health</h3>
+                </div>
+                <div>
+                    <div class="bv-card__stat" style="color: #22c55e;">Synced</div>
+                    <div class="mt-2 w-full h-1 bg-white/5 rounded-full overflow-hidden">
+                        <div class="h-full w-full bg-[#22c55e]"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Consensus Network Status -->
+    <div class="bv-section">
+        <h2 class="bv-section-heading">
+            <i class="fa-solid fa-network-wired mr-2"></i> Consensus Network Status
+        </h2>
+        <div class="bv-card" style="border: none !important;">
+            <div class="bv-card__body" style="padding: 2.5rem; position: relative; overflow: hidden;">
+                <!-- Background grid decoration -->
+                <div class="absolute inset-0 opacity-[0.03] pointer-events-none"
+                    style="background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 20px 20px;">
+                </div>
+
+                <div class="flex flex-col md:flex-row justify-between items-center relative z-10 gap-8">
+                    <div class="flex-1 w-full flex justify-around items-center">
+
+                        <!-- Node 1 -->
+                        <div class="flex flex-col items-center" id="node-1">
+                            <div
+                                class="node-icon w-16 h-16 rounded-full bg-white/5 flex items-center justify-center text-2xl shadow-lg transition-all duration-500 text-blue-400/50">
+                                <i class="fa-solid fa-server"></i>
+                            </div>
+                            <span class="mt-3 font-bold text-sm text-slate-300">Node 1</span>
+                            <span class="node-status bv-hash mt-1" style="font-size: 9px;">IDLE</span>
+                        </div>
+
+                        <!-- Connection Line -->
+                        <div class="hidden md:flex flex-1 h-[1px] bg-white/10 mx-4 -mt-8 relative overflow-hidden">
+                            <div
+                                class="link-1 h-full bg-[#22c55e] w-0 transition-all duration-1000 shadow-[0_0_10px_#22c55e]">
+                            </div>
+                        </div>
+
+                        <!-- Node 2 -->
+                        <div class="flex flex-col items-center" id="node-2">
+                            <div
+                                class="node-icon w-16 h-16 rounded-full bg-white/5 flex items-center justify-center text-2xl shadow-lg transition-all duration-500 text-blue-400/50">
+                                <i class="fa-solid fa-server"></i>
+                            </div>
+                            <span class="mt-3 font-bold text-sm text-slate-300">Node 2</span>
+                            <span class="node-status bv-hash mt-1" style="font-size: 9px;">IDLE</span>
+                        </div>
+
+                        <!-- Connection Line -->
+                        <div class="hidden md:flex flex-1 h-[1px] bg-white/10 mx-4 -mt-8 relative overflow-hidden">
+                            <div
+                                class="link-2 h-full bg-[#22c55e] w-0 transition-all duration-1000 shadow-[0_0_10px_#22c55e]">
+                            </div>
+                        </div>
+
+                        <!-- Node 3 -->
+                        <div class="flex flex-col items-center" id="node-3">
+                            <div
+                                class="node-icon w-16 h-16 rounded-full bg-white/5 flex items-center justify-center text-2xl shadow-lg transition-all duration-500 text-blue-400/50">
+                                <i class="fa-solid fa-server"></i>
+                            </div>
+                            <span class="mt-3 font-bold text-sm text-slate-300">Node 3</span>
+                            <span class="node-status bv-hash mt-1" style="font-size: 9px;">IDLE</span>
+                        </div>
+                    </div>
+
+                    <!-- Controls -->
+                    <div
+                        class="w-full md:w-64 bg-white/5 p-6 rounded-xl backdrop-blur-md text-center">
+                        <div class="bv-card__meta mb-3">Block Validation</div>
+                        <div id="consensus-result" class="bv-card__title mb-6 h-8 flex items-center justify-center"
+                            style="font-size: 16px; color: #94a3b8;">
+                            WAITING
+                        </div>
+                        <button class="bv-btn bv-btn--primary" onclick="triggerConsensusSimulation()">
+                            <i class="fa-solid fa-microchip mr-2"></i> Audit Block
+                        </button>
+                        <div class="flex items-center justify-center gap-2 mt-4">
+                            <span class="bv-hash" style="color: #22c55e; font-size: 9px;">Public Polygon Network</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="margin-top: 32px;">
+        <%- include('../partials/transparency-feed', { title: 'Global Infrastructure Log', logs: logs || [] }) %>
+    </div>
+</div>
+
+<script>
+    function triggerConsensusSimulation() {
+        const nodes = [1, 2, 3];
+        const elements = nodes.map(i => ({
+            icon: document.querySelector(`#node-${i} .node-icon`),
+            status: document.querySelector(`#node-${i} .node-status`)
+        }));
+        const links = [document.querySelector('.link-1'), document.querySelector('.link-2')];
+        const resultBox = document.getElementById('consensus-result');
+
+        // Reset
+        elements.forEach(e => { e.icon.className = 'node-icon w-16 h-16 rounded-full bg-white/5 flex items-center justify-center text-2xl shadow-lg transition-all duration-500 text-blue-400/50'; e.status.textContent = 'IDLE'; e.status.style.color = ''; });
+        links.forEach(l => { if (l) { l.style.transition = 'none'; l.style.width = '0%'; } });
+        resultBox.innerHTML = 'WAITING'; resultBox.style.color = '';
+
+        setTimeout(() => {
+            links.forEach(l => { if (l) l.style.transition = 'width 1.2s ease-in-out'; });
+
+            // Node 1
+            elements[0].icon.classList.add('node-active', 'pulse-animation');
+            elements[0].status.textContent = 'VALIDATING...';
+            elements[0].status.style.color = '#22c55e';
+
+            setTimeout(() => {
+                elements[0].icon.classList.remove('pulse-animation');
+                elements[0].icon.classList.add('node-success');
+                elements[0].status.textContent = 'VERIFIED';
+                if (links[0]) links[0].style.width = '100%';
+
+                // Node 2
+                setTimeout(() => {
+                    elements[1].icon.classList.add('node-active', 'pulse-animation');
+                    elements[1].status.textContent = 'VALIDATING...';
+                    elements[1].status.style.color = '#22c55e';
+
+                    setTimeout(() => {
+                        elements[1].icon.classList.remove('pulse-animation');
+                        elements[1].icon.classList.add('node-success');
+                        elements[1].status.textContent = 'VERIFIED';
+                        if (links[1]) links[1].style.width = '100%';
+
+                        // Node 3
+                        setTimeout(() => {
+                            elements[2].icon.classList.add('node-active', 'pulse-animation');
+                            elements[2].status.textContent = 'ANCHORING...';
+                            elements[2].status.style.color = '#22c55e';
+
+                            setTimeout(() => {
+                                elements[2].icon.classList.remove('pulse-animation');
+                                elements[2].icon.classList.add('node-success');
+                                elements[2].status.textContent = 'ANCHORED';
+                                resultBox.innerHTML = '<i class="fa-solid fa-circle-check mr-2"></i> CONSENSUS (3/3)';
+                                resultBox.style.color = '#22c55e';
+                            }, 1500);
+                        }, 1000);
+                    }, 1500);
+                }, 500);
+            }, 1500);
+        }, 100);
+    }
+</script>

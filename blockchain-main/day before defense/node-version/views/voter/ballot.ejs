@@ -1,0 +1,67 @@
+<div class="mb-8 flex justify-between items-end">
+    <div>
+        <h1 class="text-3xl font-outfit font-bold text-gray-800"><%= election.title %></h1>
+        <p class="text-gray-500">Please select your preferred candidates carefully.</p>
+    </div>
+    <a href="/voter/dashboard" class="text-yellow-600 font-semibold hover:underline">
+        <i class="fas fa-arrow-left mr-1"></i> Back to Dashboard
+    </a>
+</div>
+
+<form action="/voter/elections/<%= election.id %>/vote" method="POST" id="ballotForm">
+    <% Object.keys(groupedCandidates).forEach(position => { %>
+        <div class="mb-10">
+            <h2 class="text-xl font-outfit font-bold text-gray-700 mb-4 pb-2 border-b-2 border-yellow-200">
+                <%= position %>
+            </h2>
+            
+            <div class="grid">
+                <% groupedCandidates[position].forEach(candidate => { %>
+                    <label class="card cursor-pointer relative transition-all hover:border-yellow-400">
+                        <input type="radio" name="candidates[]" value="<%= candidate.id %>" class="hidden peer">
+                        <div class="peer-checked:bg-yellow-50 peer-checked:border-yellow-500 absolute inset-0 rounded-lg -z-10 transition-colors"></div>
+                        
+                        <div class="flex items-center gap-4">
+                            <div class="w-16 h-16 rounded-full bg-gray-200 overflow-hidden flex-shrink-0 border-2 border-white shadow-sm">
+                                <% if (candidate.photo_path) { %>
+                                    <img src="/storage/<%= candidate.photo_path %>" alt="<%= candidate.name %>" class="w-full h-full object-cover">
+                                <% } else { %>
+                                    <i class="fas fa-user text-gray-400 text-3xl mt-4 ml-4"></i>
+                                <% } %>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-lg text-gray-800"><%= candidate.name %></h3>
+                                <p class="text-sm text-gray-500"><%= candidate.partylist || 'Independent' %></p>
+                            </div>
+                            <div class="ml-auto opacity-0 peer-checked:opacity-100 transition-opacity">
+                                <i class="fas fa-check-circle text-yellow-600 text-2xl"></i>
+                            </div>
+                        </div>
+                    </label>
+                <% }); %>
+            </div>
+        </div>
+    <% }); %>
+
+    <div class="mt-12 p-6 bg-white rounded-xl shadow-lg border border-gray-100 sticky bottom-8">
+        <div class="flex items-center justify-between">
+            <div class="text-gray-600">
+                <i class="fas fa-info-circle mr-2"></i>
+                Review your selections before submitting. Votes are permanent.
+            </div>
+            <button type="submit" class="btn btn-primary px-8 py-3 text-lg" onclick="return confirm('Are you sure you want to cast your vote?')">
+                Cast Secure Vote <i class="fas fa-paper-plane ml-2"></i>
+            </button>
+        </div>
+    </div>
+</form>
+
+<style>
+    /* Custom radio styling for the card selection */
+    .line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+</style>

@@ -1,0 +1,38 @@
+/* ==========================================================================
+   🏛️ COMELEC Role Specific Styles
+   ========================================================================== */
+
+/* Election Management Headers */
+.election-header-pill {
+    padding: 0.5rem 1rem;
+    border-radius: 2rem;
+    background: var(--bg-color);
+    border: 1px solid var(--border-color);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+/* Monitoring Grid */
+.monitoring-card {
+    transition: all 0.3s ease;
+}
+
+.monitoring-card:hover {
+    border-color: var(--frost-blue-accent);
+    box-shadow: 0 10px 30px rgba(51, 97, 172, 0.1);
+}
+
+/* Registry Tables */
+.registry-table th {
+    background: rgba(22, 47, 101, 0.4); /* Navy Alpha */
+    color: var(--frost-yellow-mid);
+}
+
+/* Blockchain Verification Feed */
+.audit-log-item {
+    border-left: 2px solid var(--frost-blue-accent);
+    padding: 0.75rem;
+    margin-bottom: 0.5rem;
+    background: rgba(255, 255, 255, 0.02);
+}

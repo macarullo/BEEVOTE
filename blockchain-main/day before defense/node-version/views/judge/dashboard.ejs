@@ -1,0 +1,48 @@
+<div class="bv-page">
+    <div class="bv-page-header">
+        <h1 class="bv-page-heading">Judging Portal</h1>
+        <p class="bv-page-subheading">Select an active pageant session to begin evaluation.</p>
+    </div>
+
+    <div class="bv-grid-3">
+        <% if (elections && elections.length > 0) { %>
+            <% elections.forEach(election => { %>
+                <div class="bv-card animate-slide-up">
+                    <div class="bv-card__body">
+                        <div class="flex justify-between items-start mb-6">
+                            <div class="bv-card__icon" style="background: rgba(255, 180, 0, 0.1); color: #FFB400;">
+                                <i class="fa-solid fa-star"></i>
+                            </div>
+                            <span class="bv-badge bv-badge--green">LIVE</span>
+                        </div>
+
+                        <h3 class="bv-card__title mb-2"><%= election.title %></h3>
+                        <p class="bv-card__meta mb-6 truncate-2" style="font-size: 11px;"><%= election.description || 'No description provided.' %></p>
+
+                        <div class="flex flex-col gap-3 mb-8">
+                            <div class="flex justify-between items-center text-[10px]">
+                                <span class="text-slate-500">CANDIDATES</span>
+                                <span class="text-white font-bold"><%= election.candidatesCount %></span>
+                            </div>
+                            <div class="flex justify-between items-center text-[10px]">
+                                <span class="text-slate-500">CRITERIA</span>
+                                <span class="text-white font-bold"><%= election.criteriaCount %></span>
+                            </div>
+                        </div>
+
+                        <a href="/judge/elections/<%= election.id %>/score" class="bv-btn bv-btn--primary">
+                            <i class="fa-solid fa-pen-to-square mr-2"></i> Open Judging Sheet
+                        </a>
+                    </div>
+                </div>
+            <% }) %>
+        <% } else { %>
+            <div class="bv-card" style="grid-column: span 3; border: 1px dashed rgba(255,255,255,0.05); background: transparent;">
+                <div class="bv-card__body flex flex-col items-center justify-center py-20 opacity-30">
+                    <i class="fa-solid fa-folder-open text-5xl mb-4"></i>
+                    <p class="bv-card__meta">No active pageant competitions available for judging.</p>
+                </div>
+            </div>
+        <% } %>
+    </div>
+</div>

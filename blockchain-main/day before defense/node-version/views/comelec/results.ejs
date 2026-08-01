@@ -1,0 +1,133 @@
+<div class="bv-page">
+    <div class="bv-page-header">
+        <div>
+            <h1 class="bv-page-heading">Election Results</h1>
+            <p class="bv-page-subheading">Real-time vote tallies anchored securely to the blockchain.</p>
+        </div>
+    </div>
+
+    <!-- Selection Card -->
+    <div class="bv-card mb-8">
+        <div class="bv-card__body" style="display: flex; gap: 1rem; align-items: flex-end;">
+            <form method="GET" action="/comelec/results" class="flex-1 m-0">
+                <div class="bv-login-form-group m-0">
+                    <label class="bv-label">Select Event to Audit</label>
+                    <div class="flex gap-4">
+                        <select name="election_id" class="bv-input flex-1" onchange="this.form.submit()">
+                            <option value="">-- Choose an Event --</option>
+                            <% if (elections && elections.length > 0) { %>
+                                <% elections.forEach(e => { %>
+                                    <option value="<%= e.id %>" <%= (selectedElectionId == e.id) ? 'selected' : '' %>>
+                                        <%= e.title %> (<%= e.status.toUpperCase() %>)
+                                    </option>
+                                <% }) %>
+                            <% } %>
+                        </select>
+                    </div>
+                </div>
+            </form>
+
+            <% if (election && election.type === 'pageant') { %>
+                <a href="/comelec/elections/<%= election.id %>/tabulation" class="bv-btn bv-btn--green" style="height: 48px; white-space: nowrap; padding: 0 24px; font-size: 11px; letter-spacing: 0.1em;">
+                    <i class="fa-solid fa-table-list mr-2"></i> VIEW FULL TABULATION BREAKDOWN
+                </a>
+            <% } %>
+        </div>
+    </div>
+
+    <!-- Results Area -->
+    <% if (selectedElectionId && election) { %>
+        <% 
+            // Group candidates by position
+            const positionsMap = new Map();
+            candidates.forEach(c => {
+                if (!positionsMap.has(c.position)) {
+                    positionsMap.set(c.position, []);
+                }
+                positionsMap.get(c.position).push(c);
+            });
+            const positions = Array.from(positionsMap.keys());
+        %>
+
+        <% positions.forEach(position => { %>
+            <% 
+                const group = positionsMap.get(position);
+                const maxVotes = Math.max(...group.map(c => c.vote_count));
+                const totalInGroup = group.reduce((sum, c) => sum + c.vote_count, 0);
+            %>
+            <div class="mb-12">
+                <!-- Section Header -->
+                <h3 style="color:#f8fafc; font-size:13px; font-weight: 800; letter-spacing:0.05em; margin-bottom:16px; padding-bottom:8px; border-bottom:1px solid rgba(255,255,255,0.08); text-transform: uppercase;">
+                    <%= position %>
+                </h3>
+
+                <div class="bv-grid-3">
+                    <% group.forEach(c => { %>
+                        <% const percentage = totalInGroup > 0 ? ((c.vote_count / totalInGroup) * 100).toFixed(1) : 0; %>
+                        
+                        <!-- Candidate Result Card -->
+                        <div class="bv-card" style="border-top: 3px solid <%= c.vote_count === maxVotes && c.vote_count > 0 ? '#22c55e' : 'rgba(255,255,255,0.1)' %>;">
+                            <div class="bv-card__body relative overflow-hidden">
+                                <!-- Background Bar -->
+                                <div class="absolute bottom-0 left-0 h-1 bg-white/5 w-full">
+                                    <div class="h-full bg-blue-500" style="width: <%= percentage %>%; opacity: 0.5;"></div>
+                                </div>
+                                
+                                <div class="flex items-center gap-4 mb-4">
+                                    <div class="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center overflow-hidden flex-shrink-0">
+                                        <% if (c.avatar_url) { %>
+                                            <img src="<%= c.avatar_url %>" class="w-full h-full object-cover">
+                                        <% } else { %>
+                                            <span class="text-lg font-bold text-gray-500"><%= c.name.substring(0, 2).toUpperCase() %></span>
+                                        <% } %>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <h4 class="font-bold text-white truncate"><%= c.name %></h4>
+                                        <p class="bv-card__meta truncate text-xs"><%= c.partylist || 'Independent' %></p>
+                                    </div>
+                                    <% if (c.vote_count === maxVotes && c.vote_count > 0) { %>
+                                        <div class="w-8 h-8 rounded-full bg-green-500/10 text-green-500 flex items-center justify-center border border-green-500/20">
+                                            <i class="fa-solid fa-crown text-xs"></i>
+                                        </div>
+                                    <% } %>
+                                </div>
+
+                                <div class="flex justify-between items-end mt-6">
+                                    <div>
+                                        <div class="text-3xl font-black font-outfit text-white"><%= c.vote_count %></div>
+                                        <div class="bv-card__meta text-[10px]">VERIFIED VOTES</div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="text-xl font-bold" style="color: #818cf8;"><%= percentage %>%</div>
+                                        <div class="bv-card__meta text-[10px]">VOTE SHARE</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    <% }) %>
+                </div>
+            </div>
+        <% }) %>
+
+        <div style="margin-top: 4rem; text-align: center; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 2rem;">
+            <a href="/comelec/blockchain" class="bv-btn bv-btn--ghost" style="width: auto; margin: 0 auto; display: inline-flex; font-size: 11px; letter-spacing: 0.1em; color: #94a3b8; border-color: rgba(255,255,255,0.1);">
+                <i class="fa-solid fa-database mr-2"></i> Audit Source Ledger
+            </a>
+        </div>
+
+    <% } else if (selectedElectionId) { %>
+        <div class="bv-card py-20 text-center border-dashed">
+            <div class="bv-card__body flex flex-col items-center justify-center opacity-50">
+                <i class="fa-solid fa-triangle-exclamation text-4xl text-yellow-500 mb-6"></i>
+                <p class="text-[10px] font-black uppercase tracking-[0.3em] text-gray-400">No operational data found for this session</p>
+            </div>
+        </div>
+    <% } else { %>
+        <div class="bv-card py-32 text-center border-dashed">
+            <div class="bv-card__body flex flex-col items-center justify-center opacity-30">
+                <i class="fa-solid fa-chart-pie text-5xl mb-8"></i>
+                <p class="text-[10px] font-black uppercase tracking-[0.4em]">Select an authorized event to view live tallies</p>
+            </div>
+        </div>
+    <% } %>
+</div>

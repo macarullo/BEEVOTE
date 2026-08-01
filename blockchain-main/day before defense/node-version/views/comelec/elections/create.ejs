@@ -1,0 +1,71 @@
+<div class="bv-page">
+    <div class="bv-page-header">
+        <div>
+            <h1 class="bv-page-heading">Initialize New Event</h1>
+            <p class="bv-page-subheading">Configure the parameters for a new electoral or pageant cycle.</p>
+        </div>
+    </div>
+
+    <div class="bv-grid-2">
+        <div class="bv-card">
+            <div class="bv-card__body">
+                <form action="/comelec/elections" method="POST">
+                    <div class="bv-login-form-group">
+                        <label class="bv-label">Event Protocol Designation (Title)</label>
+                        <input type="text" name="title" class="bv-input" placeholder="e.g. 2026 Student Council Election" required>
+                    </div>
+
+                    <div class="bv-login-form-group">
+                        <label class="bv-label">Operational Parameters (Description)</label>
+                        <textarea name="description" class="bv-input" rows="4" placeholder="Briefly describe the purpose or scope of this event..."></textarea>
+                    </div>
+
+                    <div class="bv-login-form-group mt-6">
+                        <label class="bv-label">Event Type Protocol</label>
+                        <select name="type" class="bv-input" required>
+                            <option value="standard">Standard Election (Voting)</option>
+                            <option value="pageant">Pageant Tabulation (Judging)</option>
+                        </select>
+                    </div>
+
+                    <div class="flex gap-4 mt-8 pt-6 border-t border-white/5">
+                        <button type="submit" class="bv-btn bv-btn--primary">
+                            Execute Initialization <i class="fa-solid fa-microchip ml-2"></i>
+                        </button>
+                        <a href="/comelec/elections" class="bv-btn bv-btn--ghost">
+                            Abort
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Info Card -->
+        <div class="bv-card" style="background: rgba(15, 40, 80, 0.2); border-color: rgba(59,130,246,0.3);">
+            <div class="bv-card__body">
+                <div class="bv-card__icon mb-6" style="background: rgba(59,130,246,0.1); color: #3b82f6;">
+                    <i class="fa-solid fa-circle-info"></i>
+                </div>
+                <h3 class="bv-card__title mb-4">Event Lifecycle</h3>
+                <ul class="flex flex-col gap-4 text-sm text-gray-400">
+                    <li class="flex items-start gap-3">
+                        <i class="fa-solid fa-1 text-blue-500 mt-1"></i>
+                        <span><strong>Initialization:</strong> Events start in <span class="text-yellow-500">DRAFT</span> mode.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <i class="fa-solid fa-2 text-blue-500 mt-1"></i>
+                        <span><strong>Configuration:</strong> Add candidates and specific criteria while in draft mode.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <i class="fa-solid fa-3 text-blue-500 mt-1"></i>
+                        <span><strong>Deployment:</strong> Activate the event to allow voting or judging.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <i class="fa-solid fa-4 text-blue-500 mt-1"></i>
+                        <span><strong>Finality:</strong> Completed events are cryptographically anchored.</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

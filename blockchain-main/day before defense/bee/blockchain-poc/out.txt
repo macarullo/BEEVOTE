@@ -1,0 +1,8 @@
+
+=========================================
+🚀 STARTING LOCAL POLYGON/WEB3 SIMULATION
+=========================================
+
+TypeError: Cannot read properties of undefined (reading 'getSigners')
+    at main (file:///E:/Blockchain/bee/blockchain-poc/scripts/test-polygon.js:9:46)
+    at file:///E:/Blockchain/bee/blockchain-poc/scripts/test-polygon.js:51:1

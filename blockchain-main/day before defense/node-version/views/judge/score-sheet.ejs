@@ -1,0 +1,276 @@
+<div class="bv-page">
+    <div class="bv-page-header" style="position: sticky; top: 0; z-index: 20; background: #0a1628; padding: 20px 0; margin-top: -20px; border-bottom: 1px solid rgba(255,255,255,0.05);">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+            <div class="flex items-center gap-4">
+                <a href="/judge/dashboard" class="bv-btn bv-btn--ghost" style="width: 40px; height: 40px; padding: 0;">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </a>
+                <div>
+                    <h1 class="bv-page-heading">Evaluation Sheet</h1>
+                    <p class="bv-page-subheading"><%= election.title %></p>
+                </div>
+            </div>
+            
+            <!-- Segment Selector Tabs -->
+            <div class="flex items-center gap-2 bg-slate-900/50 p-1.5 rounded-xl border border-white/5 overflow-x-auto max-w-full">
+                <% segments.forEach(segment => { %>
+                <a href="/judge/elections/<%= election.id %>/score?segment_id=<%= segment.id %>" 
+                   class="px-5 py-2.5 rounded-lg text-sm font-black transition-all uppercase tracking-wider whitespace-nowrap <%= activeSegment.id === segment.id ? 'bg-gold text-slate-900 shadow-[0_0_15px_rgba(255,180,0,0.3)]' : 'text-slate-400 hover:text-white hover:bg-white/5' %>">
+                    <%= segment.name %>
+                </a>
+                <% }) %>
+            </div>
+
+            <div class="bv-badge bv-badge--gold flex-shrink-0" style="font-size: 11px; padding: 8px 20px;">
+                <i class="fa-solid fa-user-tie mr-2"></i> JUDGE: <%= user.name.toUpperCase() %>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex flex-col gap-10 mt-6">
+        <div class="p-6 rounded-xl bg-white/[0.03] flex items-center justify-between">
+            <div>
+                <span class="text-[10px] font-black text-gold/60 uppercase tracking-[0.2em]">Active Segment</span>
+                <h2 class="text-2xl font-black text-white uppercase"><%= activeSegment.name %></h2>
+            </div>
+            <div class="text-right">
+                <span class="text-[10px] font-black text-gold/60 uppercase tracking-[0.2em]">Segment Weight</span>
+                <div class="text-2xl font-black text-white"><%= activeSegment.weight %>%</div>
+            </div>
+        </div>
+
+        <% candidates.forEach((candidate, idx) => { %>
+        <% const isLocked = lockedCandidates[candidate.id] || false; %>
+        <div class="bv-card overflow-hidden border-2 <%= isLocked ? 'border-green-500/30' : 'border-white/5' %>" id="candidate-card-<%= candidate.id %>">
+            <div class="bv-card__body p-0">
+                <!-- Candidate Header -->
+                <div class="p-10 border-b border-white/5 flex flex-col md:flex-row justify-between items-start gap-6 bg-white/[0.01] relative">
+                    <div class="flex items-center gap-8">
+                        <div class="flex-shrink-0 bg-white/5 text-white font-black rounded-xl flex items-center justify-center" style="width: 80px; height: 80px; font-size: 2rem;">
+                            #<%= (idx + 1).toString().padStart(2, '0') %>
+                        </div>
+                        
+                        <div class="relative flex-shrink-0">
+                            <% if (candidate.photo_path) { %>
+                                <img src="/storage/<%= candidate.photo_path %>" 
+                                     style="width: 80px; height: 80px; min-width: 80px; object-fit: cover; border-radius: 50%; border: 2px solid #FFB400; box-shadow: 0 4px 12px rgba(0,0,0,0.3);" 
+                                     alt="<%= candidate.name %>">
+                            <% } else { %>
+                                <div style="width: 80px; height: 80px; min-width: 80px; border-radius: 50%; border: 2px solid #FFB400; background: rgba(255,180,0,0.1); color: #FFB400; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.5rem;">
+                                    <%= candidate.name.substring(0, 2).toUpperCase() %>
+                                </div>
+                            <% } %>
+                        </div>
+                        <div class="flex flex-col text-left">
+                            <h2 class="text-3xl font-black text-white m-0"><%= candidate.name %></h2>
+                            <div class="flex items-center gap-3 mt-2">
+                                <span class="bv-card__meta" style="font-size: 13px; color: #FFB400;"><%= candidate.position.toUpperCase() %></span>
+                                <span class="w-1.5 h-1.5 bg-white/20 rounded-full"></span>
+                                <span class="bv-card__meta" style="font-size: 12px;"><%= candidate.course %></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-col items-end gap-3">
+                        <% if (isLocked) { %>
+                        <div class="bv-badge bv-badge--green" style="font-size: 13px; padding: 8px 16px;">
+                            <i class="fa-solid fa-lock mr-2"></i> SCORES SUBMITTED
+                        </div>
+                        <% } else { %>
+                        <div id="save-status-<%= candidate.id %>" class="bv-badge" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.5); font-size: 12px; padding: 8px 16px;">
+                            <i class="fa-solid fa-pen mr-2"></i> PENDING INPUT
+                        </div>
+                        <% } %>
+                    </div>
+                </div>
+
+                <!-- Scoring Area -->
+                <div class="p-10">
+                    <form id="form-<%= candidate.id %>" onsubmit="event.preventDefault(); submitScores(<%= candidate.id %>, this, false)">
+                        <input type="hidden" name="candidate_id" value="<%= candidate.id %>">
+                        <input type="hidden" name="segment_id" value="<%= activeSegment.id %>">
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                            <% criteria.forEach(criterion => { %>
+                            <% const currentScore = existingScores[candidate.id] ? existingScores[candidate.id][criterion.id] : ''; %>
+                            <div class="flex flex-col gap-5 p-8 rounded-xl relative overflow-hidden" style="background: rgba(255, 255, 255, 0.04);">
+                                <% if (isLocked) { %>
+                                <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-[1px] z-10"></div>
+                                <% } %>
+                                
+                                <div class="flex flex-col gap-1">
+                                    <label class="bv-label !mb-0 text-white" style="font-size: 16px; font-weight: 800;"><%= criterion.name %></label>
+                                    <span class="font-bold" style="font-size: 13px; color: #FFB400; opacity: 0.9;"><%= criterion.weight %>% WEIGHT</span>
+                                </div>
+                                <div class="flex items-center gap-4 mt-2">
+                                    <input type="number" 
+                                           name="scores[<%= criterion.id %>]" 
+                                           data-weight="<%= criterion.weight %>"
+                                           class="bv-input !text-left font-black transition-all score-input-<%= candidate.id %>" 
+                                           style="flex: 1; font-size: 36px; height: 72px; padding-left: 20px; line-height: 1; <%= isLocked ? 'border-color: transparent; background: transparent; color: #22c55e;' : '' %>"
+                                           placeholder="0" 
+                                           min="0" 
+                                           max="100" 
+                                           step="0.01"
+                                           value="<%= currentScore %>"
+                                           required
+                                           <%= isLocked ? 'readonly' : '' %>
+                                           oninput="calculateTotal(<%= candidate.id %>); this.classList.add('border-gold/50')">
+                                    <span class="text-slate-400 font-black flex-shrink-0" style="font-size: 24px;">/ 100</span>
+                                </div>
+                                <div class="text-right text-xs font-bold text-slate-500 mt-2">
+                                    Weighted: <span id="weighted-<%= candidate.id %>-<%= criterion.id %>">0.00</span>
+                                </div>
+                            </div>
+                            <% }) %>
+                        </div>
+
+                        <!-- Total Score Display -->
+                        <div class="mt-10 p-8 rounded-xl bg-white/[0.02] flex flex-col items-center justify-center relative overflow-hidden">
+                            <div class="absolute inset-0 bg-gold/5"></div>
+                            <div class="relative z-10 text-center w-full">
+                                <div class="text-sm font-black text-gold/80 tracking-[0.2em] uppercase mb-2">Total Segment Score</div>
+                                <div class="text-6xl font-black text-gold drop-shadow-lg">
+                                    <span id="total-score-<%= candidate.id %>">0.00</span> 
+                                    <span class="text-2xl text-gold/50 ml-2">/ 100</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <% if (!isLocked) { %>
+                        <div class="mt-8 flex gap-4">
+                            <button type="submit" class="bv-btn bv-btn--ghost flex-1" style="height: 64px; font-size: 16px; font-weight: 800; letter-spacing: 0.1em;">
+                                <i class="fa-solid fa-cloud-arrow-up mr-2 text-xl"></i> Save Draft
+                            </button>
+                            <button type="button" id="lock-btn-<%= candidate.id %>" onclick="handleLockClick(<%= candidate.id %>, this)" class="bv-btn bv-btn--green flex-1" style="height: 64px; font-size: 16px; font-weight: 800; letter-spacing: 0.1em; background: rgba(34,197,94,0.2); border: 1px solid rgba(34,197,94,0.4); color: #22c55e; transition: all 0.3s ease;">
+                                <i class="fa-solid fa-lock mr-2 text-xl"></i> Lock & Submit
+                            </button>
+                        </div>
+                        <% } %>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <% }) %>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    <% candidates.forEach(candidate => { %>
+    calculateTotal(<%= candidate.id %>);
+    <% }) %>
+});
+
+function calculateTotal(candidateId) {
+    const inputs = document.querySelectorAll(`.score-input-${candidateId}`);
+    let total = 0;
+    inputs.forEach(input => {
+        let val = parseFloat(input.value) || 0;
+        let score = Math.min(Math.max(val, 0), 100);
+        const weight = parseFloat(input.dataset.weight) || 0;
+        const weighted = score * (weight / 100);
+        const critId = input.name.match(/\[(\d+)\]/)[1];
+        const weightedEl = document.getElementById(`weighted-${candidateId}-${critId}`);
+        if (weightedEl) weightedEl.innerText = weighted.toFixed(2);
+        total += weighted;
+    });
+    const totalEl = document.getElementById(`total-score-${candidateId}`);
+    if (totalEl) totalEl.innerText = total.toFixed(2);
+}
+
+function submitScores(candidateId, form, isLocking) {
+    const statusBox = document.getElementById(`save-status-${candidateId}`);
+    const btns = form.querySelectorAll('button');
+    const inputs = form.querySelectorAll('input[type="number"]');
+
+    if (statusBox) {
+        statusBox.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-2"></i> Saving...';
+        statusBox.className = 'bv-badge bv-badge--amber';
+    }
+    btns.forEach(b => b.disabled = true);
+
+    const scores = {};
+    form.querySelectorAll('input[name^="scores"]').forEach(i => {
+        scores[i.name.match(/\[(\d+)\]/)[1]] = i.value;
+    });
+
+    fetch(`/judge/elections/<%= election.id %>/score`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+            candidate_id: candidateId,
+            segment_id: "<%= activeSegment.id %>",
+            scores: scores
+        })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.status !== 'success') throw new Error(data.message || 'Save failed');
+        
+        if (isLocking) {
+            return fetch(`/judge/elections/<%= election.id %>/score/lock`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                body: JSON.stringify({ candidate_id: candidateId, segment_id: "<%= activeSegment.id %>" })
+            }).then(r => r.json());
+        } else {
+            return { status: 'success', type: 'draft' };
+        }
+    })
+    .then(data => {
+        if (data.status !== 'success') throw new Error(data.message || 'Lock failed');
+        
+        if (isLocking || data.type !== 'draft') {
+            if (statusBox) {
+                statusBox.innerHTML = '<i class="fa-solid fa-lock mr-2"></i> SCORES SUBMITTED';
+                statusBox.className = 'bv-badge bv-badge--green';
+            }
+            inputs.forEach(i => {
+                i.readOnly = true;
+                i.style.color = '#22c55e';
+                i.style.background = 'transparent';
+                i.style.border = 'none';
+            });
+            const btnGroup = form.querySelector('.mt-8');
+            if (btnGroup) {
+                btnGroup.innerHTML = '<div class="w-full py-4 text-center text-green-500 font-black tracking-widest bg-green-500/10 rounded-xl border border-green-500/20 uppercase"><i class="fa-solid fa-circle-check mr-2"></i> Final Submission Recorded</div>';
+            }
+        } else {
+            if (statusBox) {
+                statusBox.innerHTML = '<i class="fa-solid fa-check mr-2"></i> DRAFT SAVED';
+                statusBox.className = 'bv-badge bv-badge--green';
+            }
+            btns.forEach(b => b.disabled = false);
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        alert('Error: ' + err.message);
+        btns.forEach(b => b.disabled = false);
+    });
+}
+
+function handleLockClick(candidateId, btn) {
+    if (btn.dataset.confirming === 'true') {
+        const form = document.getElementById('form-' + candidateId);
+        submitScores(candidateId, form, true);
+    } else {
+        btn.dataset.confirming = 'true';
+        btn.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-2 text-xl"></i> ARE YOU SURE?';
+        btn.style.background = 'rgba(239, 68, 68, 0.2)';
+        btn.style.borderColor = 'rgba(239, 68, 68, 0.4)';
+        btn.style.color = '#ef4444';
+        
+        setTimeout(() => {
+            if (btn.dataset.confirming === 'true') {
+                btn.dataset.confirming = 'false';
+                btn.innerHTML = '<i class="fa-solid fa-lock mr-2 text-xl"></i> Lock & Submit';
+                btn.style.background = 'rgba(34,197,94,0.2)';
+                btn.style.borderColor = 'rgba(34,197,94,0.4)';
+                btn.style.color = '#22c55e';
+            }
+        }, 3000);
+    }
+}
+</script>

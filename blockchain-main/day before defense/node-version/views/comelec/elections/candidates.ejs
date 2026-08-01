@@ -1,0 +1,220 @@
+<div class="bv-page">
+    <div class="bv-page-header">
+        <div class="flex justify-between items-center gap-6">
+            <div>
+                <h1 class="bv-page-heading">Candidates for <%= election.title %></h1>
+                <p class="bv-page-subheading">Manage the roster for this event.</p>
+            </div>
+            <% if (election.status === 'draft') { %>
+                <button class="bv-btn bv-btn--primary" style="width: auto; padding: 14px 32px;" onclick="openAddModal()">
+                    <i class="fa-solid fa-plus mr-2"></i> Register Candidate
+                </button>
+            <% } %>
+        </div>
+    </div>
+
+    <!-- Actions Bar -->
+    <div class="bv-section mb-6 flex justify-between items-center">
+        <a href="/comelec/elections" class="bv-btn bv-btn--ghost" style="width: auto;">
+            <i class="fa-solid fa-arrow-left mr-2"></i> Back to Events
+        </a>
+    </div>
+
+    <div class="bv-card overflow-hidden">
+        <div class="bv-card__body p-0">
+            <div class="bv-table-container">
+                <table class="bv-table">
+                    <thead>
+                        <tr>
+                            <th>Cand. #</th>
+                            <th>Photo</th>
+                            <th>Full Name</th>
+                            <th>Title / Course</th>
+                            <th>Position</th>
+                            <th>Meta</th>
+                            <th class="text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (candidates && candidates.length > 0) { %>
+                            <% candidates.forEach((candidate, idx) => { %>
+                                <tr>
+                                    <td>
+                                        <span class="font-black text-slate-400">#<%= String(candidate.display_order || (idx + 1)).padStart(2, '0') %></span>
+                                    </td>
+                                    <td>
+                                        <% if (candidate.avatar_url) { %>
+                                            <img src="<%= candidate.avatar_url %>" style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,180,0,0.5);">
+                                        <% } else { %>
+                                            <div style="width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; color: #94a3b8; border: 2px solid rgba(255,180,0,0.5);">
+                                                <%= candidate.name.substring(0, 2).toUpperCase() %>
+                                            </div>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <div class="font-bold text-white max-w-[200px] truncate" title="<%= candidate.name %>"><%= candidate.name %></div>
+                                    </td>
+                                    <td>
+                                        <div class="bv-card__meta max-w-[150px] truncate" title="<%= candidate.course %>"><%= candidate.course %></div>
+                                    </td>
+                                    <td>
+                                        <span class="font-bold uppercase tracking-wider text-white/90 text-[11px]"><%= candidate.position %></span>
+                                    </td>
+                                    <td>
+                                        <div class="flex flex-col gap-1">
+                                            <span class="bv-badge bv-badge--outline w-fit"><%= candidate.college || 'Universal' %></span>
+                                            <span class="bv-card__meta text-[10px]"><%= candidate.partylist || 'Independent' %></span>
+                                        </div>
+                                    </td>
+                                    <td class="text-right">
+                                        <div class="flex justify-end gap-2">
+                                            <% if (election.status === 'draft') { %>
+                                                <form action="/comelec/elections/<%= election.id %>/candidates/<%= candidate.id %>/delete" method="POST" class="m-0" onsubmit="return confirm('Revoke registry for <%= candidate.name %>?');">
+                                                    <button type="submit" class="bv-btn bv-btn--ghost" style="width: 32px; height: 32px; padding: 0;" title="Delete Candidate">
+                                                        <i class="fa-solid fa-trash-can text-red-400 text-xs"></i>
+                                                    </button>
+                                                </form>
+                                            <% } else { %>
+                                                <span class="bv-badge bv-badge--gold">LOCKED</span>
+                                            <% } %>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="7" class="text-center py-20 text-slate-500 italic">
+                                    No candidate registries found for this event.
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <% if (election.status === 'draft') { %>
+        <!-- Add Candidate Modal -->
+        <div id="createModal" class="hidden" style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(20px); align-items: center; justify-content: center; z-index: 99999; padding: 24px;">
+            <div class="bv-card animate-slide-up" style="max-width: 600px; width: 100%; position: relative;" onclick="event.stopPropagation()">
+                <div class="bv-card__body" style="padding: 40px; max-height: 90vh; overflow-y: auto;">
+                    <button type="button" onclick="closeAddModal()" class="hover:rotate-90 transition-transform duration-300" style="position: absolute; top: 20px; right: 20px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 50%; width: 44px; height: 44px; color: #ffffff; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 20px; z-index: 100001;">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                    
+                    <h2 class="bv-card__title" style="font-size: 24px; margin-bottom: 24px;">Register Candidate</h2>
+                    
+                    <form method="POST" action="/comelec/elections/<%= election.id %>/candidates" class="flex flex-col gap-6">
+                        <input type="hidden" name="election_id" value="<%= election.id %>">
+
+                        <% if (election.type === 'pageant') { %>
+                            <!-- PAGEANT TABULATION FIELDS -->
+                            <div class="bv-grid-2">
+                                <div>
+                                    <label class="bv-label">Candidate Number <span class="text-yellow-500">*</span></label>
+                                    <input type="number" class="bv-input" name="display_order" placeholder="e.g. 1" required>
+                                </div>
+                                <div>
+                                    <label class="bv-label">Full Name <span class="text-yellow-500">*</span></label>
+                                    <input type="text" class="bv-input" name="name" placeholder="Candidate's full name" required>
+                                </div>
+                            </div>
+
+                            <div class="bv-grid-2">
+                                <div>
+                                    <label class="bv-label">Title / Category <span class="text-yellow-500">*</span></label>
+                                    <input type="text" class="bv-input" name="position" placeholder="e.g. Miss CSPC" required>
+                                </div>
+                                <div>
+                                    <label class="bv-label">Course / Year</label>
+                                    <input type="text" class="bv-input" name="course" placeholder="e.g. BSCS 4A">
+                                </div>
+                            </div>
+
+                            <div class="bv-grid-2">
+                                <div>
+                                    <label class="bv-label">College / Department</label>
+                                    <input type="text" class="bv-input" name="college" placeholder="e.g. College of Computer Studies">
+                                </div>
+                                <div>
+                                    <label class="bv-label">Partylist (Optional)</label>
+                                    <input type="text" class="bv-input" name="partylist" placeholder="e.g. Independent">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="bv-label">Advocacy Details</label>
+                                <textarea class="bv-input" name="platform" rows="3" placeholder="Advocacy details..."></textarea>
+                            </div>
+
+                        <% } else { %>
+                            <!-- STANDARD ELECTION FIELDS -->
+                            <div class="bv-grid-2">
+                                <div>
+                                    <label class="bv-label">Full Name <span class="text-yellow-500">*</span></label>
+                                    <input type="text" class="bv-input" name="name" placeholder="Candidate's full name" required>
+                                </div>
+                                <div>
+                                    <label class="bv-label">Course / Year</label>
+                                    <input type="text" class="bv-input" name="course" placeholder="e.g. BSCS 4A">
+                                </div>
+                            </div>
+
+                            <div class="bv-grid-3">
+                                <div style="grid-column: span 1;">
+                                    <label class="bv-label">Position <span class="text-yellow-500">*</span></label>
+                                    <input type="text" class="bv-input" name="position" placeholder="e.g. Representative" required>
+                                </div>
+                                <div style="grid-column: span 1;">
+                                    <label class="bv-label">College</label>
+                                    <select class="bv-input" name="college">
+                                        <option value="">Universal</option>
+                                        <option value="CCS">CCS</option>
+                                        <option value="CHS">CHS</option>
+                                        <option value="CEA">CEA</option>
+                                        <option value="CAS">CAS</option>
+                                    </select>
+                                </div>
+                                <div style="grid-column: span 1;">
+                                    <label class="bv-label">Partylist</label>
+                                    <input type="text" class="bv-input" name="partylist" placeholder="e.g. Innovate">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="bv-label">Platform Statement</label>
+                                <textarea class="bv-input" name="platform" rows="3" placeholder="Candidate's vision..."></textarea>
+                            </div>
+                        <% } %>
+
+                        <div class="flex justify-end gap-4 mt-4">
+                            <button type="button" class="bv-btn bv-btn--ghost" style="width: auto; color: white;" onclick="closeAddModal()">Cancel</button>
+                            <button type="submit" class="bv-btn bv-btn--primary" style="width: auto; padding: 14px 32px;">Save Candidate</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    <% } %>
+</div>
+
+<script>
+function openAddModal() {
+    const modal = document.getElementById('createModal');
+    if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        modal.style.display = 'flex';
+    }
+}
+
+function closeAddModal() {
+    const modal = document.getElementById('createModal');
+    if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        modal.style.display = 'none';
+    }
+}
+</script>

@@ -1,0 +1,58 @@
+<div class="bv-minimal-card animate-slide-up">
+
+    <!-- Logo -->
+    <div class="bv-login-logo-container">
+        <img src="/images/logo.png" alt="BeeVote" class="bv-login-logo">
+    </div>
+
+    <!-- Title & Subtitle -->
+    <h2 class="bv-login-title">
+        Identity Registry
+    </h2>
+    <p class="bv-login-subtitle">
+        Join the Secure Ecosystem
+    </p>
+
+    <% if (typeof success !== 'undefined' && success) { %>
+        <div class="bv-alert bv-alert--green">
+            <i class="fa-solid fa-circle-check"></i> <%= success %>
+        </div>
+    <% } %>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+        <div class="bv-alert bv-alert--red">
+            <i class="fa-solid fa-circle-exclamation"></i> <%= error %>
+        </div>
+    <% } %>
+
+    <form action="/auth/register" method="POST">
+        <div class="bv-login-form-group">
+            <label class="bv-label">Full Name</label>
+            <input type="text" name="name" class="bv-input" placeholder="Your Full Name" required>
+        </div>
+
+        <div class="bv-login-form-group">
+            <label class="bv-label">Email Address</label>
+            <input type="email" name="email" class="bv-input" placeholder="@my.cspc.edu.ph" required>
+        </div>
+
+        <div class="bv-login-form-group">
+            <label class="bv-label">Password</label>
+            <input type="password" name="password" class="bv-input" placeholder="••••••••" required>
+        </div>
+
+        <div class="bv-login-form-group--password">
+            <label class="bv-label">Confirm Password</label>
+            <input type="password" name="password_confirmation" class="bv-input" placeholder="••••••••" required>
+        </div>
+
+        <button type="submit" class="bv-btn bv-btn--primary">
+            Initialize Account
+        </button>
+    </form>
+
+    <!-- Footer -->
+    <div class="bv-login-footer">
+        Already registered? <a href="/auth/login" style="color: #FFB400; text-decoration: none; font-weight: 700;">Sign in here</a>
+    </div>
+</div>

@@ -1,0 +1,169 @@
+<div class="bv-page">
+    <% if (hasVoted) { %>
+        <div class="flex items-center justify-center" style="min-height: calc(100vh - 200px);">
+            <div class="bv-card bv-card--lg text-center" style="max-width: 560px;">
+                <div class="bv-card__icon mx-auto mb-6"
+                    style="background: #22c55e; color: white; width: 64px; height: 64px; font-size: 24px; border: none; box-shadow: 0 0 20px rgba(34,197,94,0.4);">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+
+                <h2 class="bv-card__title" style="font-size: 24px; margin-bottom: 8px;">Vote Successfully Cast</h2>
+                <h3 class="bv-card__stat" style="color: #FFB400; margin-bottom: 24px;">
+                    <%= election.title %></h3>
+
+                <div class="flex justify-center mb-8">
+                    <span class="bv-badge bv-badge--green">COMPLETED</span>
+                </div>
+
+                <div class="bv-divider"></div>
+
+                <div class="flex flex-col gap-4 text-left mb-8">
+                    <div class="flex items-center gap-4">
+                        <span class="bv-card__meta" style="width: 100px;">Status:</span>
+                        <span class="font-semibold text-white">Ballot Verified & Hash Recorded</span>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <span class="bv-card__meta" style="width: 100px;">Blockchain:</span>
+                        <span class="font-semibold text-white">Transaction Pending Public Anchor</span>
+                    </div>
+                </div>
+
+                <div class="bv-divider"></div>
+
+                <div class="bv-card__actions">
+                    <a href="/voter/receipt" class="bv-btn bv-btn--primary">
+                        <i class="fa-solid fa-receipt mr-2"></i> View Audit Receipt
+                    </a>
+
+                    <a href="/voter/dashboard" class="bv-btn bv-btn--secondary">
+                        Return to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    <% } else { %>
+        <div class="bv-page-header">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div>
+                    <h1 class="bv-page-heading">Digital Ballot</h1>
+                    <p>Pool: <span style="color: white; font-weight: 700;"><%= election.title %></span></p>
+                </div>
+
+                <div class="bv-badge bv-badge--outline"
+                    style="padding: 10px 20px; display: flex; align-items: center; gap: 8px; border-color: rgba(34, 197, 94, 0.3); color: #22c55e;">
+                    <span>Session Active &middot; Encrypted & Isolated</span>
+                </div>
+            </div>
+        </div>
+
+        <form action="/voter/elections/<%= election.id %>/vote" method="POST" id="ballot-form" class="space-y-12 pb-24">
+            <% Object.keys(candidatesByPosition).forEach((position, index) => { %>
+                <% 
+                    const candidates = candidatesByPosition[position];
+                    const isMultiple = position.toLowerCase().includes('representative');
+                    const maxChoices = isMultiple ? 2 : 1;
+                    const inputType = isMultiple ? 'checkbox' : 'radio';
+                    const inputName = isMultiple ? `candidates[${position}][]` : `candidates[${position}]`;
+                %>
+                <div class="bv-section position-group animate-slide-up" data-position="<%= position %>"
+                    data-max="<%= maxChoices %>" style="animation-delay: <%= index * 0.1 %>s">
+                    <div class="bv-section__heading"
+                        style="display: flex; justify-content: space-between; align-items: center;">
+                        <h2 class="text-white m-0"><%= position %></h2>
+                        <span class="bv-badge <%= isMultiple ? 'bv-badge--amber' : 'bv-badge--outline' %>">
+                            <%= isMultiple ? `CHOOSE UP TO ${maxChoices}` : "REQUIRED: 1 CHOICE" %>
+                        </span>
+                    </div>
+
+                    <div class="bv-grid-3">
+                        <% candidates.forEach(candidate => { %>
+                            <label class="group relative cursor-pointer block">
+                                <input type="<%= inputType %>" name="<%= inputName %>" value="<%= candidate.id %>"
+                                    class="peer hidden" <%= !isMultiple ? 'required' : '' %>>
+
+                                <div class="bv-card bv-candidate-card transition-all hover:scale-[1.02]">
+                                    <div class="bv-card__body" style="padding: 1.5rem;">
+                                        <div
+                                            style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+                                            <div class="bv-avatar" style="width: 40px; height: 40px; font-size: 13px;">
+                                                <% if (candidate.photo_path) { %>
+                                                    <img src="/storage/<%= candidate.photo_path %>"
+                                                        alt="<%= candidate.name %>"
+                                                        style="width:100%; height:100%; object-fit:cover; border-radius:50%;">
+                                                <% } else { %>
+                                                    <%= candidate.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() %>
+                                                <% } %>
+                                            </div>
+                                            <div class="bv-candidate-card__selector">
+                                            </div>
+                                        </div>
+
+                                        <div class="bv-card__title" style="font-size: 15px; margin-bottom: 4px;">
+                                            <%= candidate.name %></div>
+                                        <p class="bv-card__meta" style="margin: 0;">
+                                            <%= (candidate.partylist || 'Independent').toUpperCase() %></p>
+
+                                        <div class="bv-candidate-card__bar"></div>
+                                    </div>
+                                </div>
+                            </label>
+                        <% }) %>
+                    </div>
+                </div>
+            <% }) %>
+
+            <!-- Submission Zone -->
+            <div class="bv-card text-center" style="border-top: 2px solid #FFB400;">
+                <div class="bv-card__body" style="padding: 3rem;">
+                    <h2 class="bv-card__title" style="font-size: 24px; margin-bottom: 12px;">Commit Ballot</h2>
+                    <p class="bv-card__meta mb-10"
+                        style="max-width: 600px; margin-left: auto; margin-right: auto; line-height: 1.6;">
+                        Selections are cryptographically decoupled from identity and anchored to the chain.
+                        <span style="color: #FFB400; display: block; margin-top: 8px; font-weight: 900;">
+                            <i class="fa-solid fa-triangle-exclamation"></i> THIS OPERATION IS PERMANENT
+                        </span>
+                    </p>
+
+                    <button type="submit" class="bv-btn bv-btn--primary mx-auto" style="width: auto; padding: 16px 48px;">
+                        <i class="fa-solid fa-paper-plane mr-3"></i> Confirm Ballot Submission
+                    </button>
+                </div>
+            </div>
+        </form>
+    <% } %>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const positionGroups = document.querySelectorAll('.position-group');
+
+        positionGroups.forEach(group => {
+            const max = parseInt(group.getAttribute('data-max'));
+            const checkboxes = group.querySelectorAll('input[type="checkbox"]');
+
+            if (checkboxes.length > 0) {
+                checkboxes.forEach(checkbox => {
+                    checkbox.addEventListener('change', function () {
+                        const checkedCount = group.querySelectorAll('input[type="checkbox"]:checked').length;
+
+                        if (checkedCount > max) {
+                            this.checked = false;
+                            alert(`You can only select up to ${max} candidates for this position.`);
+                        }
+                    });
+                });
+            }
+        });
+
+        const form = document.getElementById('ballot-form');
+        if (form) {
+            form.addEventListener('submit', function (e) {
+                // If using standard form submission (not AJAX for now to keep it simple as per Node standard)
+                // But if we want the "Anchoring" effect:
+                const submitBtn = this.querySelector('button[type="submit"]');
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-2"></i> Anchoring Ballot...';
+            });
+        }
+    });
+</script>

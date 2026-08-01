@@ -1,0 +1,124 @@
+<div class="bv-page">
+    <!-- Active Elections Section -->
+    <div class="bv-section">
+        <div class="bv-section__heading">
+            <div class="flex items-center gap-4">
+                <h2 class="bv-page-heading" style="font-size:1.4rem;">Active Ballots</h2>
+                <div class="flex items-center gap-2">
+                    <span class="bv-card__meta">Real-time Feed</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="bv-grid-2">
+            <% if (elections && elections.length > 0) { %>
+                <% elections.forEach(election => { %>
+                    <% 
+                        const hasVoted = votedElectionIds.includes(election.id);
+                        const status = election.status.toLowerCase();
+                    %>
+                    <div class="bv-card <%= hasVoted ? 'opacity-80' : 'hover:border-[#FFB400]/40' %>">
+                        <div class="bv-card__body">
+                            <div class="bv-card__header" style="justify-content: space-between;">
+                                <div class="flex items-center gap-2">
+                                    <% if (status === 'active') { %>
+                                        <span class="bv-badge--active">ACTIVE</span>
+                                    <% } else { %>
+                                        <span class="bv-badge bv-badge--outline"><%= status.toUpperCase() %></span>
+                                    <% } %>
+                                    
+                                    <% if (hasVoted) { %>
+                                        <span class="bv-badge--ballot-cast">BALLOT CAST</span>
+                                    <% } %>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <h3 class="bv-card__title" style="font-size: 20px; margin-bottom: 8px;">
+                                    <%= election.title %>
+                                </h3>
+                                <p class="bv-card__desc">The electoral pool is currently open for secure participant voting. Ensure your choices are finalized before submitting.</p>
+                            </div>
+
+                            <div class="bv-divider" style="margin: 12px 0;"></div>
+
+                            <div class="flex items-center justify-between">
+                                <div class="bv-card__meta">
+                                    <%= new Date(election.end_date || election.created_at).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }) %>
+                                </div>
+
+                                <% if (hasVoted) { %>
+                                    <span class="bv-badge--vote-cast">✓ VOTE CAST</span>
+                                <% } else { %>
+                                    <a href="/voter/elections/<%= election.id %>" class="bv-btn bv-btn--primary" style="width: auto; padding: 8px 16px; font-size: 11px;">
+                                        ENTER BOOTH
+                                    </a>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                <% }) %>
+            <% } else { %>
+                <div class="col-span-full py-20 bv-card flex flex-col items-center justify-center gap-4 text-center">
+                    <div class="bv-card__icon" style="background: rgba(255,255,255,0.03); border-color: rgba(255,255,255,0.08); color: #64748b; width: 64px; height: 64px; font-size: 24px;">
+                        <i class="fa-solid fa-box-open"></i>
+                    </div>
+                    <h3 class="bv-card__title">No Active Pools</h3>
+                    <p class="bv-card__desc">There are currently no elections available for participation.</p>
+                </div>
+            <% } %>
+        </div>
+    </div>
+
+    <!-- Verification Protocols Section -->
+    <div class="bv-section" style="margin-top: 64px;">
+        <h2 class="bv-section__heading">Verification Protocols</h2>
+        <div class="bv-grid-3">
+            
+            <!-- Anonymity -->
+            <div class="bv-card bv-card--accent">
+                <div class="bv-card__body">
+                    <div class="bv-card__header">
+                        <div class="bv-card__icon" style="background: rgba(59,130,246,0.1); color: #3b82f6;">
+                            <i class="fa-solid fa-mask"></i>
+                        </div>
+                        <h4 class="bv-card__title">Anonymity</h4>
+                    </div>
+                    <p class="bv-card__desc">Your identity is cryptographically separated from your ballot choice before recording.</p>
+                </div>
+            </div>
+
+            <!-- Blockchain Proof -->
+            <div class="bv-card bv-card--accent">
+                <div class="bv-card__body">
+                    <div class="bv-card__header">
+                        <div class="bv-card__icon" style="background: rgba(99,102,241,0.1); color: #818cf8;">
+                            <i class="fa-solid fa-link"></i>
+                        </div>
+                        <h4 class="bv-card__title">Blockchain Proof</h4>
+                    </div>
+                    <p class="bv-card__desc">Every vote is anchored to the Polygon network for immutable third-party verification.</p>
+                </div>
+            </div>
+
+            <!-- Audit Ledger -->
+            <div class="bv-card bv-card--accent">
+                <div class="bv-card__body">
+                    <div class="bv-card__header">
+                        <div class="bv-card__icon" style="background: rgba(16,185,129,0.1); color: #10b981;">
+                            <i class="fa-solid fa-list-check"></i>
+                        </div>
+                        <h4 class="bv-card__title">Audit Ledger</h4>
+                    </div>
+                    <p class="bv-card__desc">Publicly verify that your specific ballot was counted without compromising privacy.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Transparency Feed -->
+    <div class="bv-section" style="margin-top: 64px;">
+        <%- include('../partials/transparency-feed', { title: 'Personal Electoral Log', logs: logs || [] }) %>
+    </div>
+</div>

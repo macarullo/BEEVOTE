@@ -1,0 +1,76 @@
+<div class="bv-page">
+    <!-- Header Section -->
+    <div class="bv-page-header">
+        <h1 class="bv-page-heading">Electoral Operations</h1>
+        <p class="bv-page-subheading">Lifecycle management for institutional elections and candidate certification.</p>
+    </div>
+
+    <!-- Operations Grid -->
+    <div class="bv-grid-2">
+
+        <!-- Election Control Card -->
+        <div class="bv-card bv-card--accent">
+            <div class="bv-card__body">
+                <div class="bv-card__header">
+                    <div class="bv-card__icon">
+                        <i class="fa-solid fa-check-to-slot"></i>
+                    </div>
+                    <div>
+                        <p class="bv-card__meta">Protocol Level 01</p>
+                        <h3 class="bv-card__title">Election Control</h3>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="bv-card__stat"><%= stats.totalElections || 0 %> Registered Pools</div>
+                    <p class="bv-card__desc">Manage the cryptographic registry of all institutional elections. Ensure all
+                        voting pools are correctly anchored and active.</p>
+                </div>
+
+                <div class="bv-card__actions">
+                    <a href="/comelec/elections" class="bv-btn bv-btn--primary">
+                        MANAGE REGISTRY
+                    </a>
+                    <a href="/comelec/elections/create" class="bv-btn bv-btn--secondary">
+                        <i class="fa-solid fa-plus mr-2"></i> CREATE NEW ELECTION
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Candidate Pulse Card -->
+        <div class="bv-card bv-card--accent">
+            <div class="bv-card__body">
+                <div class="bv-card__header">
+                    <div class="bv-card__icon">
+                        <i class="fa-solid fa-address-book"></i>
+                    </div>
+                    <div>
+                        <p class="bv-card__meta">Validator Sync</p>
+                        <h3 class="bv-card__title">Candidate Pulse</h3>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="bv-card__stat"><%= stats.totalCandidatesCount || 0 %> Validated Entities</div>
+                    <p class="bv-card__desc">Monitor candidate certification status and verify identity hashes. All
+                        entities must be validated before appearing on the ballot.</p>
+                </div>
+
+                <div class="bv-card__actions">
+                    <a href="/comelec/candidates" class="bv-btn bv-btn--primary">
+                        MANAGE CANDIDATES
+                    </a>
+                    <a href="/comelec/candidates" class="bv-btn bv-btn--secondary">
+                        <i class="fa-solid fa-chart-line mr-2"></i> VIEW REAL-TIME PULSE
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Registry Log Area -->
+    <div class="bv-section" style="margin-top: 32px;">
+        <%- include('../partials/transparency-feed', { title: 'Electoral Registry Log', logs: logs || [] }) %>
+    </div>
+</div>

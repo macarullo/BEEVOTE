@@ -1,0 +1,179 @@
+<div class="bv-page">
+    <div class="bv-page-header">
+        <div class="flex items-center gap-4">
+            <a href="/comelec/results?election_id=<%= election.id %>" class="bv-btn bv-btn--ghost" style="width: 40px; height: 40px; padding: 0;">
+                <i class="fa-solid fa-arrow-left"></i>
+            </a>
+            <div>
+                <h1 class="bv-page-heading">Full Tabulation Breakdown</h1>
+                <p class="bv-page-subheading"><%= election.title %></p>
+            </div>
+        </div>
+    </div>
+
+    <% if (segments.length === 0) { %>
+        <div class="bv-card py-20 text-center border-dashed">
+            <div class="bv-card__body flex flex-col items-center justify-center opacity-50">
+                <i class="fa-solid fa-triangle-exclamation text-4xl text-yellow-500 mb-6"></i>
+                <p class="text-[10px] font-black uppercase tracking-[0.3em] text-gray-400">No scoring segments configured for this pageant.</p>
+            </div>
+        </div>
+    <% } else { %>
+        <div class="flex flex-col gap-8">
+            <% segments.forEach(segment => { %>
+                <div class="bv-card border-2 border-white/5 overflow-hidden">
+                    <div class="bg-white/5 p-6 border-b border-white/5 flex justify-between items-center">
+                        <div>
+                            <h3 class="text-xl font-black text-white uppercase tracking-wider m-0"><%= segment.name %></h3>
+                            <p class="text-[10px] text-slate-400 font-bold uppercase tracking-[0.2em] mt-1"><%= segment.weight %>% OVERALL WEIGHT</p>
+                        </div>
+                        <span class="bv-badge bv-badge--outline text-gold border-gold/30">SEGMENT SCORE</span>
+                    </div>
+                    
+                    <div class="bv-table-container">
+                        <table class="bv-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 60px;">Rank</th>
+                                    <th>Candidate</th>
+                                    <th class="text-right">Raw Average</th>
+                                    <th class="text-right">Weighted Segment Score (<%= segment.weight %>%)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% 
+                                    // Process candidates for this segment
+                                    const segmentScores = candidates.map(candidate => {
+                                        let rawSum = 0;
+                                        let totalCriteriaWeight = 0;
+                                        let hasScores = false;
+                                        
+                                        if (scores[segment.id] && scores[segment.id][candidate.id]) {
+                                            const cScores = scores[segment.id][candidate.id];
+                                            Object.keys(cScores).forEach(critId => {
+                                                const crit = criteriaMap[critId];
+                                                if (crit) {
+                                                    const avgScore = cScores[critId].total / Math.max(1, cScores[critId].count);
+                                                    rawSum += avgScore * (crit.weight / 100);
+                                                    totalCriteriaWeight += crit.weight;
+                                                    hasScores = true;
+                                                }
+                                            });
+                                        }
+                                        
+                                        // The raw sum is out of 100 for this segment
+                                        const finalSegmentScore = rawSum * (segment.weight / 100);
+                                        
+                                        return {
+                                            candidate,
+                                            raw: rawSum,
+                                            weighted: finalSegmentScore,
+                                            hasScores
+                                        };
+                                    }).sort((a, b) => b.weighted - a.weighted);
+                                %>
+                                
+                                <% segmentScores.forEach((row, idx) => { %>
+                                    <tr>
+                                        <td>
+                                            <div class="w-8 h-8 rounded-full flex items-center justify-center font-black <%= idx === 0 && row.hasScores ? 'bg-gold/20 text-gold border border-gold/30' : 'bg-white/5 text-slate-400' %>">
+                                                <%= idx + 1 %>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="flex items-center gap-3">
+                                                <div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center font-bold text-xs overflow-hidden border border-white/20">
+                                                    <% if (row.candidate.photo_path) { %>
+                                                        <img src="/storage/<%= row.candidate.photo_path %>" class="w-full h-full object-cover">
+                                                    <% } else { %>
+                                                        <%= row.candidate.name.substring(0, 2).toUpperCase() %>
+                                                    <% } %>
+                                                </div>
+                                                <div>
+                                                    <div class="font-bold text-white"><%= row.candidate.name %></div>
+                                                    <div class="text-[10px] text-slate-400 font-bold uppercase"><%= row.candidate.position %></div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-right">
+                                            <span class="font-mono text-slate-300 font-bold"><%= row.hasScores ? row.raw.toFixed(2) : '0.00' %></span>
+                                            <span class="text-[10px] text-slate-500 ml-1">/ 100</span>
+                                        </td>
+                                        <td class="text-right">
+                                            <div class="text-lg font-black <%= idx === 0 && row.hasScores ? 'text-green-400' : 'text-white' %>">
+                                                <%= row.hasScores ? row.weighted.toFixed(2) : '0.00' %>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            <% }) %>
+
+            <!-- Grand Total Summary -->
+            <div class="bv-card border-2 border-gold/30 mt-8 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-gold/50 via-yellow-300 to-gold/50"></div>
+                <div class="absolute -right-20 -top-20 opacity-5 text-gold pointer-events-none" style="font-size: 300px;">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                
+                <div class="bv-card__body relative z-10 p-10">
+                    <h2 class="text-3xl font-black text-white uppercase tracking-widest text-center mb-10">Grand Tabulation Result</h2>
+                    
+                    <div class="bv-grid-3 gap-8">
+                        <% 
+                            // Calculate grand totals
+                            const grandTotals = candidates.map(candidate => {
+                                let grandTotal = 0;
+                                segments.forEach(segment => {
+                                    if (scores[segment.id] && scores[segment.id][candidate.id]) {
+                                        const cScores = scores[segment.id][candidate.id];
+                                        let rawSum = 0;
+                                        Object.keys(cScores).forEach(critId => {
+                                            const crit = criteriaMap[critId];
+                                            if (crit) {
+                                                const avgScore = cScores[critId].total / Math.max(1, cScores[critId].count);
+                                                rawSum += avgScore * (crit.weight / 100);
+                                            }
+                                        });
+                                        grandTotal += rawSum * (segment.weight / 100);
+                                    }
+                                });
+                                return { candidate, total: grandTotal };
+                            }).sort((a, b) => b.total - a.total);
+                        %>
+
+                        <% grandTotals.slice(0, 3).forEach((row, idx) => { %>
+                            <% 
+                                const isWinner = idx === 0;
+                                const colors = isWinner ? 'text-gold border-gold bg-gold/10' : (idx === 1 ? 'text-slate-300 border-slate-400 bg-slate-400/10' : 'text-amber-600 border-amber-700 bg-amber-900/20');
+                                const label = isWinner ? 'GRAND CHAMPION' : (idx === 1 ? '1ST RUNNER UP' : '2ND RUNNER UP');
+                            %>
+                            <div class="flex flex-col items-center p-8 rounded-2xl border-2 <%= colors %> transition-transform hover:scale-105" style="<%= isWinner ? 'transform: scale(1.05); z-index: 10; box-shadow: 0 0 40px rgba(255,180,0,0.15);' : '' %>">
+                                <div class="text-[10px] font-black tracking-[0.2em] mb-6 opacity-80"><%= label %></div>
+                                
+                                <div class="w-24 h-24 rounded-full flex items-center justify-center font-bold text-2xl overflow-hidden border-4 mb-4 <%= colors %>" style="background: #0a1628;">
+                                    <% if (row.candidate.photo_path) { %>
+                                        <img src="/storage/<%= row.candidate.photo_path %>" class="w-full h-full object-cover">
+                                    <% } else { %>
+                                        <%= row.candidate.name.substring(0, 2).toUpperCase() %>
+                                    <% } %>
+                                </div>
+                                
+                                <h3 class="font-black text-xl text-center mb-1"><%= row.candidate.name %></h3>
+                                <div class="text-xs font-bold uppercase tracking-wider opacity-70 mb-6"><%= row.candidate.position %></div>
+                                
+                                <div class="mt-auto">
+                                    <div class="text-[10px] font-bold text-center opacity-60 mb-1 uppercase tracking-widest">Final Score</div>
+                                    <div class="text-4xl font-black font-outfit drop-shadow-md"><%= row.total.toFixed(2) %>%</div>
+                                </div>
+                            </div>
+                        <% }) %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    <% } %>
+</div>

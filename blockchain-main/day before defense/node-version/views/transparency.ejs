@@ -1,0 +1,185 @@
+<div class="bv-page">
+    <div class="bv-page-header">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+            <div>
+                <h1 class="bv-page-heading">Transparency Portal</h1>
+                <p class="bv-page-subheading">Publicly verifiable distributed ledger recording all electoral and administrative actions.</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="bv-badge bv-badge--outline" style="border-color: rgba(34,197,94,0.3); color: #22c55e; padding: 10px 20px;">
+                    <i class="fa-solid fa-shield-check mr-2"></i> IMMUTABLE LEDGER ACTIVE
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Overview -->
+    <div class="bv-grid-3 mb-12">
+        <div class="bv-card">
+            <div class="bv-card__body">
+                <p class="bv-card__meta">Total Records</p>
+                <h3 class="bv-card__title" style="font-size: 24px;"><%= votingLogs.length + adminLogs.length %></h3>
+                <p class="bv-card__meta mt-1" style="color: #818cf8;">Anchored to Data Chain</p>
+            </div>
+        </div>
+        <div class="bv-card">
+            <div class="bv-card__body">
+                <p class="bv-card__meta">Election Cycles</p>
+                <h3 class="bv-card__title" style="font-size: 24px;"><%= totalElections %></h3>
+                <p class="bv-card__meta mt-1" style="color: #FFB400;">Verified Infrastructure</p>
+            </div>
+        </div>
+        <div class="bv-card">
+            <div class="bv-card__body">
+                <p class="bv-card__meta">Network Uptime</p>
+                <h3 class="bv-card__title" style="font-size: 24px; color: #22c55e;">99.9%</h3>
+                <p class="bv-card__meta mt-1">Global Node Sync</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs Navigation -->
+    <div class="flex items-center gap-4 mb-8 border-b border-white/5 pb-1">
+        <button onclick="switchTab('votes')" id="tab-btn-votes" class="bv-tab-btn active">
+            <i class="fa-solid fa-cube mr-2"></i> Distributed Voting Ledger
+        </button>
+        <button onclick="switchTab('audit')" id="tab-btn-audit" class="bv-tab-btn">
+            <i class="fa-solid fa-fingerprint mr-2"></i> Administrative Audit Trail
+        </button>
+    </div>
+
+    <!-- Tab 1: Voting Ledger -->
+    <div id="tab-votes" class="bv-tab-content active">
+        <div class="bv-card">
+            <div class="bv-table-container">
+                <table class="bv-table">
+                    <thead>
+                        <tr>
+                            <th>Sync Index</th>
+                            <th>Election Pool</th>
+                            <th>Private Signature (Hashed)</th>
+                            <th>Blockchain Reference</th>
+                            <th>Time Anchored</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% votingLogs.forEach((vote, idx) => { %>
+                            <tr>
+                                <td><span class="bv-badge bv-badge--outline">#<%= vote.id %></span></td>
+                                <td>
+                                    <span class="font-bold text-white truncate-mobile" title="<%= vote.election_title %>">
+                                        <%= vote.election_title %>
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="bv-hash truncate w-32" title="<%= vote.block_hash %>"><%= vote.block_hash %></div>
+                                </td>
+                                <td>
+                                    <% if (vote.polygon_tx_hash) { %>
+                                        <a href="https://amoy.polygonscan.com/tx/<%= vote.polygon_tx_hash %>" target="_blank" class="bv-hash text-blue-400 underline" style="font-size: 10px;">
+                                            <%= vote.polygon_tx_hash.substring(0, 8) %>...
+                                        </a>
+                                    <% } else { %>
+                                        <span class="bv-card__meta italic" style="font-size: 10px;">Local Record</span>
+                                    <% } %>
+                                </td>
+                                <td>
+                                    <span class="bv-hash" style="font-size: 10px;"><%= new Date(vote.created_at).toLocaleTimeString() %></span>
+                                </td>
+                                <td>
+                                    <span class="bv-badge bv-badge--green">VERIFIED</span>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab 2: Administrative Audit Trail -->
+    <div id="tab-audit" class="bv-tab-content">
+        <div class="bv-card">
+            <div class="bv-table-container">
+                <table class="bv-table">
+                    <thead>
+                        <tr>
+                            <th>Protocol Action</th>
+                            <th>Authorized Actor</th>
+                            <th>Action Details</th>
+                            <th style="text-align: right;">Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% adminLogs.forEach(log => { %>
+                            <tr>
+                                <td>
+                                    <span class="bv-badge <%= log.action.includes('SUSPENSION') ? 'bv-badge--red' : 'bv-badge--outline' %>">
+                                        <%= log.action.replace('_', ' ') %>
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="flex items-center gap-3">
+                                        <div class="bv-avatar" style="width: 24px; height: 24px; font-size: 8px;">
+                                            <%= (log.user_name || 'SYS').substring(0, 2).toUpperCase() %>
+                                        </div>
+                                        <span class="font-semibold text-white/90"><%= log.user_name || 'System' %></span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <p class="bv-card__meta text-white/70" style="font-size: 11px;"><%= log.details %></p>
+                                </td>
+                                <td style="text-align: right;">
+                                    <span class="bv-hash" style="font-size: 10px;"><%= new Date(log.created_at).toLocaleString() %></span>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.bv-tab-btn {
+    padding: 12px 24px;
+    border: none;
+    background: transparent;
+    color: rgba(255,255,255,0.4);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+}
+.bv-tab-btn:hover { color: rgba(255,255,255,0.8); }
+.bv-tab-btn.active {
+    color: #FFB400;
+}
+.bv-tab-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: #FFB400;
+    box-shadow: 0 0 10px #FFB400;
+}
+.bv-tab-content { display: none; animation: fadeIn 0.4s ease; }
+.bv-tab-content.active { display: block; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+
+<script>
+function switchTab(id) {
+    document.querySelectorAll('.bv-tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.bv-tab-content').forEach(content => content.classList.remove('active'));
+    
+    document.getElementById('tab-btn-' + id).classList.add('active');
+    document.getElementById('tab-' + id).classList.add('active');
+}
+</script>

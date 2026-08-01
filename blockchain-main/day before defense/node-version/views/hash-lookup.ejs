@@ -1,0 +1,39 @@
+<div class="max-w-3xl mx-auto py-12">
+    <div class="text-center mb-12">
+        <h1 class="text-4xl font-outfit font-bold text-gray-800 mb-4">Transparency Portal</h1>
+        <p class="text-gray-500 text-lg">Verify the integrity of the blockchain and lookup individual vote receipts.</p>
+    </div>
+
+    <div class="card mb-10">
+        <h2 class="text-xl font-outfit font-bold text-gray-800 mb-6 flex items-center gap-2">
+            <i class="fas fa-search text-yellow-600"></i> Vote Hash Lookup
+        </h2>
+        <form action="/hash-lookup" method="POST">
+            <div class="form-group">
+                <label for="hash" class="form-label">Enter 64-character Vote Hash</label>
+                <div class="flex gap-2">
+                    <input type="text" id="hash" name="hash" class="form-control font-mono" placeholder="e.g. 8f9a2b3c4d5e6f..." required>
+                    <button type="submit" class="btn btn-primary px-6">Lookup</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2 class="text-xl font-outfit font-bold text-gray-800 mb-6 flex items-center gap-2">
+            <i class="fas fa-link text-yellow-600"></i> Chain Status
+        </h2>
+        <div class="flex items-center justify-between p-4 bg-green-50 border border-green-100 rounded-xl mb-6">
+            <div class="flex items-center gap-3">
+                <div class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+                <span class="font-bold text-green-700">Blockchain Operational</span>
+            </div>
+            <span class="text-xs text-green-600 font-mono">Status: SYNCED</span>
+        </div>
+        
+        <p class="text-gray-600 mb-4">
+            The BeeVote blockchain is a distributed ledger that ensures every vote is immutable and verifiable. 
+            All votes are cryptographically linked using SHA-256 hashes.
+        </p>
+    </div>
+</div>

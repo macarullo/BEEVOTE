@@ -1,0 +1,99 @@
+<aside id="sidebar" class="bv-sidebar">
+    <div class="bv-sidebar__header">
+        <a href="/" class="bv-sidebar__brand">
+            BeeVote
+        </a>
+    </div>
+
+    <% if (user) { %>
+        <div class="bv-sidebar__user">
+            <% if (user.avatar_url) { %>
+                <img src="<%= user.avatar_url %>"
+                    style="width:36px; height:36px; border-radius:50%; object-fit:cover; border: 2px solid #FFB400;"
+                    referrerpolicy="no-referrer">
+            <% } else { %>
+                <div class="bv-avatar" style="width: 36px; height: 36px;"><%= user.name.substring(0, 2).toUpperCase() %></div>
+            <% } %>
+
+            <div class="flex-grow min-w-0">
+                <div class="font-bold text-white truncate" style="font-size: 14px;"><%= user.name %></div>
+                <div class="bv-card__meta capitalize flex items-center gap-2 mt-1">
+                    <%= user.role %>
+                </div>
+            </div>
+        </div>
+
+        <nav class="bv-sidebar__nav">
+            <!-- Dashboard Link -->
+            <a href="/<%= user.role %>/dashboard"
+                class="bv-nav-item <%= currentPage === 'dashboard' ? 'bv-nav-item--active' : '' %>">
+                <i class="fa-solid <%= user.role === 'voter' ? 'fa-house-user' : 'fa-chart-pie' %>"></i> Dashboard
+            </a>
+
+            <% if (user.role === 'comelec') { %>
+                <div class="bv-sidebar__section-title mt-4 mb-2 px-6 text-[10px] font-black text-slate-500 tracking-widest uppercase">Pageant Tabulation</div>
+                
+                <a href="/comelec/elections"
+                    class="bv-nav-item <%= currentPage.startsWith('elections') ? 'bv-nav-item--active' : '' %>">
+                    <i class="fa-solid fa-calendar-star"></i> Events
+                </a>
+
+                <a href="/comelec/candidates"
+                    class="bv-nav-item <%= currentPage.startsWith('candidates') ? 'bv-nav-item--active' : '' %>">
+                    <i class="fa-solid fa-users"></i> Candidates
+                </a>
+                
+                <a href="/comelec/results"
+                    class="bv-nav-item <%= currentPage.startsWith('results') ? 'bv-nav-item--active' : '' %>">
+                    <i class="fa-solid fa-trophy"></i> Results
+                </a>
+            <% } %>
+
+            <% if (user.role === 'judge') { %>
+                <div class="bv-sidebar__section-title mt-4 mb-2 px-6 text-[10px] font-black text-slate-500 tracking-widest uppercase">Pageant Tabulation</div>
+                <a href="/judge/dashboard"
+                    class="bv-nav-item <%= currentPage === 'judge.dashboard' ? 'bv-nav-item--active' : '' %>">
+                    <i class="fa-solid fa-clipboard-list"></i> Assigned Events
+                </a>
+            <% } %>
+
+            <% if (user.role === 'voter') { %>
+                <a href="/voter/elections"
+                    class="bv-nav-item <%= currentPage === 'voter.elections' ? 'bv-nav-item--active' : '' %>">
+                    <i class="fa-solid fa-person-booth"></i> Voting Booth
+                </a>
+            <% } %>
+
+            <% if (['admin', 'comelec'].includes(user.role)) { %>
+                <a href="/transparency"
+                    class="bv-nav-item <%= currentPage === 'transparency' ? 'bv-nav-item--active' : '' %>">
+                    <i class="fa-solid fa-eye"></i> Transparency Portal
+                </a>
+            <% } %>
+
+            <% if (['admin', 'comelec'].includes(user.role)) { %>
+                <a href="/comelec/blockchain"
+                    class="bv-nav-item <%= currentPage === 'blockchain' ? 'bv-nav-item--active' : '' %>">
+                    <i class="fa-solid fa-list-check"></i> Blockchain Audit
+                </a>
+            <% } %>
+
+            <a href="/profile"
+                class="bv-nav-item <%= currentPage === 'profile' ? 'bv-nav-item--active' : '' %>">
+                <i class="fa-solid fa-user-gear"></i> Settings
+            </a>
+
+            <% if (user.role === 'admin') { %>
+                <a href="/admin/users"
+                    class="bv-nav-item <%= currentPage.startsWith('admin.users') ? 'bv-nav-item--active' : '' %>">
+                    <i class="fa-solid fa-users-gear"></i> User Management
+                </a>
+
+                <a href="/admin/errors"
+                    class="bv-nav-item <%= currentPage === 'admin.errors' ? 'bv-nav-item--active' : '' %>">
+                    <i class="fa-solid fa-shield-heart"></i> System Health
+                </a>
+            <% } %>
+        </nav>
+    <% } %>
+</aside>

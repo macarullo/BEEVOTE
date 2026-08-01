@@ -1,0 +1,100 @@
+<div class="bv-page">
+    <div class="bv-page-header">
+        <div class="flex items-center justify-between gap-6">
+            <div>
+                <h1 class="bv-page-heading">Events Management</h1>
+                <p class="bv-page-subheading">Configure electoral cycles, Pageants, and candidate rosters.</p>
+            </div>
+            <a href="/comelec/elections/create" class="bv-btn bv-btn--primary" style="width: auto; padding: 14px 28px;">
+                <i class="fa-solid fa-plus mr-2"></i> Initialize Event
+            </a>
+        </div>
+    </div>
+
+    <div class="bv-card">
+        <div class="bv-table-container">
+            <table class="bv-table">
+                <thead>
+                    <tr>
+                        <th>Event Identification</th>
+                        <th>Type</th>
+                        <th>Operational Status</th>
+                        <th>Initialization Date</th>
+                        <th style="text-align: right;">Action Directives</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (elections && elections.length > 0) { %>
+                        <% elections.forEach(election => { %>
+                            <tr>
+                                <td>
+                                    <div class="font-bold text-white"><%= election.title %></div>
+                                    <div class="bv-card__meta line-clamp-1 mt-1" style="max-width: 300px;" title="<%= election.description %>">
+                                        <%= election.description || 'No operational description provided.' %>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="bv-badge bv-badge--outline" style="color: #818cf8; border-color: rgba(99,102,241,0.2);">
+                                        <%= election.type ? election.type.toUpperCase() : 'REGULAR' %>
+                                    </span>
+                                </td>
+                                <td>
+                                    <% 
+                                        let badgeClass = 'bv-badge--outline';
+                                        if (election.status === 'active') badgeClass = 'bv-badge--green';
+                                        else if (election.status === 'completed') badgeClass = 'bv-badge--blue';
+                                        else if (election.status === 'draft') badgeClass = 'bv-badge--gold';
+                                    %>
+                                    <span class="bv-badge <%= badgeClass %>">
+                                        <%= election.status.toUpperCase() %>
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="bv-hash" style="font-size: 10px;">
+                                        <%= new Date(election.created_at).toLocaleDateString() %>
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="flex justify-end gap-2">
+                                        <a href="/comelec/elections/<%= election.id %>/candidates" 
+                                           class="bv-btn bv-btn--ghost" 
+                                           style="width: 36px; height: 36px; padding: 0; border-color: rgba(255,180,0,0.3); color: #FFB400;"
+                                           title="Manage Candidate Roster">
+                                            <i class="fa-solid fa-users text-xs"></i>
+                                        </a>
+                                        <% if (election.status === 'draft') { %>
+                                            <form action="/comelec/elections/<%= election.id %>/activate" method="POST" class="m-0" onsubmit="return confirm('Activate this election? Voting will open.');">
+                                                <button type="submit" class="bv-btn bv-btn--ghost" style="width: 36px; height: 36px; padding: 0; border-color: rgba(34,197,94,0.3); color: #22c55e;" title="Activate Event">
+                                                    <i class="fa-solid fa-play text-xs"></i>
+                                                </button>
+                                            </form>
+                                        <% } else if (election.status === 'active') { %>
+                                            <form action="/comelec/elections/<%= election.id %>/complete" method="POST" class="m-0" onsubmit="return confirm('Complete this election? Voting will close.');">
+                                                <button type="submit" class="bv-btn bv-btn--ghost" style="width: 36px; height: 36px; padding: 0; border-color: rgba(59,130,246,0.3); color: #3b82f6;" title="Complete Event">
+                                                    <i class="fa-solid fa-flag-checkered text-xs"></i>
+                                                </button>
+                                            </form>
+                                        <% } %>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    <% } else { %>
+                        <tr>
+                            <td colspan="5" style="padding: 100px 0; text-align: center;">
+                                <div class="flex flex-col items-center gap-4 opacity-30">
+                                    <i class="fa-solid fa-calendar-xmark text-4xl" style="color: #64748b;"></i>
+                                    <p class="bv-card__meta">No active events in the current cycle. Initialize one.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+.line-clamp-1 { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+</style>

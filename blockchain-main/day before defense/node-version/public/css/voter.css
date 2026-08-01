@@ -1,0 +1,44 @@
+/* ==========================================================================
+   🗳️ Voter Role Specific Styles
+   ========================================================================== */
+
+/* Candidate Selection Cards */
+.candidate-card-input:checked + .candidate-card-inner {
+    background-color: rgba(51, 97, 172, 0.1) !important; /* Cobalt Alpha */
+    border-color: var(--frost-blue-accent) !important;
+    box-shadow: 0 0 20px rgba(51, 97, 172, 0.2);
+    transform: scale(1.02);
+}
+
+.candidate-card-input:checked + .candidate-card-inner .candidate-check-icon {
+    background-color: var(--frost-blue-accent);
+    border-color: var(--frost-blue-accent);
+}
+
+.candidate-card-input:checked + .candidate-card-inner .candidate-check-icon i {
+    opacity: 1;
+}
+
+/* Ballot Status Indicators */
+.ballot-status-bar {
+    height: 4px;
+    background: var(--bg-color);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.ballot-status-progress {
+    height: 100%;
+    background: linear-gradient(90deg, var(--frost-blue-accent), var(--frost-yellow-accent));
+    transition: width 0.5s ease;
+}
+
+/* Digital Signature Verification Area */
+.signature-box {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    padding: 1rem;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 0.5rem;
+    border-left: 3px solid var(--frost-yellow-mid);
+}

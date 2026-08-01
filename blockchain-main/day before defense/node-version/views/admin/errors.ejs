@@ -1,0 +1,119 @@
+<div class="bv-page">
+    <div class="bv-page-header">
+        <div class="flex items-center justify-between gap-6">
+            <div>
+                <h1 class="bv-page-heading">Real-time Error Logs</h1>
+                <p class="bv-page-subheading">Monitoring system exceptions and critical failures across all nodes.</p>
+            </div>
+            <button onclick="window.location.reload()" class="bv-btn bv-btn--secondary" style="width: auto; padding: 14px 28px;">
+                <i class="fa-solid fa-rotate mr-2"></i> Refresh Feed
+            </button>
+        </div>
+    </div>
+
+    <!-- Error Stats Summary -->
+    <div class="bv-grid-3" style="margin-bottom: 16px;">
+        <div class="bv-card" style="border-left: 4px solid #ef4444;">
+            <div class="bv-card__body">
+                <div class="bv-card__meta mb-2">Critical Errors</div>
+                <div class="bv-card__stat" style="color: #ef4444; font-size: 32px; font-weight: 800;"><%= stats.critical %></div>
+            </div>
+        </div>
+        <div class="bv-card" style="border-left: 4px solid #f97316;">
+            <div class="bv-card__body">
+                <div class="bv-card__meta mb-2">Warning Alerts</div>
+                <div class="bv-card__stat" style="color: #f97316; font-size: 32px; font-weight: 800;"><%= stats.warning %></div>
+            </div>
+        </div>
+        <div class="bv-card" style="border-left: 4px solid #6366f1;">
+            <div class="bv-card__body">
+                <div class="bv-card__meta mb-2">Total Exceptions</div>
+                <div class="bv-card__stat" style="color: #818cf8; font-size: 32px; font-weight: 800;"><%= stats.total %></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Feed -->
+    <div class="bv-card" style="overflow: hidden;">
+        <div class="bv-card__header" style="background: rgba(255,255,255,0.02); padding: 1.5rem 2rem; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <div class="bv-card__meta" style="font-size: 10px; margin-bottom: 12px;">Log Stream</div>
+                <div class="flex items-center gap-2">
+                    <a href="/admin/errors" class="bv-badge <%= !severity || severity === 'all' ? 'bv-badge--blue' : 'bv-badge--outline opacity-50' %>" style="font-size: 9px; cursor: pointer; text-decoration: none;">All</a>
+                    <a href="/admin/errors?severity=warning" class="bv-badge <%= severity === 'warning' ? 'bv-badge--gold' : 'bv-badge--outline opacity-50' %>" style="font-size: 9px; cursor: pointer; text-decoration: none;">Warnings</a>
+                    <a href="/admin/errors?severity=error" class="bv-badge <%= severity === 'error' ? 'bv-badge--red' : 'bv-badge--outline opacity-50' %>" style="font-size: 9px; cursor: pointer; text-decoration: none;">Errors</a>
+                </div>
+            </div>
+            <div class="flex flex-col items-end gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="bv-card__meta" style="color: #ef4444; font-size: 10px;">Live Monitoring Active</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="bv-table-container" style="max-height: 580px; overflow-y: auto;">
+            <table class="bv-table">
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>Severity</th>
+                        <th>Action/Event</th>
+                        <th>Error Context</th>
+                        <th>Operator</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (errors.length > 0) { %>
+                        <% errors.forEach(error => { %>
+                            <tr>
+                                <td style="white-space: nowrap;">
+                                    <div class="font-bold" style="font-size: 12px; color: #3b82f6;"><%= new Date(error.created_at).toLocaleTimeString() %></div>
+                                    <div class="bv-card__meta"><%= new Date(error.created_at).toLocaleDateString() %></div>
+                                </td>
+                                <td>
+                                    <% 
+                                        let badgeClass = 'bv-badge--outline';
+                                        if (error.severity === 'critical') badgeClass = 'bv-badge--red';
+                                        else if (error.severity === 'error') badgeClass = 'bv-badge--red';
+                                        else if (error.severity === 'warning') badgeClass = 'bv-badge--gold';
+                                    %>
+                                    <span class="bv-badge <%= badgeClass %>">
+                                        <%= error.severity.toUpperCase() %>
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="font-bold uppercase tracking-widest" style="font-size: 11px; color: white;"><%= error.action.replace(/_/g, ' ') %></div>
+                                    <div class="bv-hash mt-1" style="font-size: 10px;"><%= error.ip_address || '0.0.0.0' %></div>
+                                </td>
+                                <td class="max-w-md">
+                                    <div class="bv-hash truncate cursor-help bg-white/5 p-2 rounded" 
+                                         style="font-size: 11px; color: rgba(255,255,255,0.7);"
+                                         title="<%= error.details || error.description %>">
+                                        <%= error.details || error.description %>
+                                    </div>
+                                </td>
+                                <td>
+                                    <% if (error.user_name) { %>
+                                        <div class="font-bold" style="font-size: 12px; color: white;"><%= error.user_name %></div>
+                                        <div class="bv-card__meta uppercase"><%= error.user_role %></div>
+                                    <% } else { %>
+                                        <span class="bv-card__meta italic">System Process</span>
+                                    <% } %>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    <% } else { %>
+                        <tr>
+                            <td colspan="5" style="padding: 100px 0; text-align: center;">
+                                <div class="flex flex-col items-center gap-4 opacity-30">
+                                    <i class="fa-solid fa-shield-check text-4xl" style="color: #22c55e;"></i>
+                                    <p class="bv-card__meta">No system exceptions detected.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

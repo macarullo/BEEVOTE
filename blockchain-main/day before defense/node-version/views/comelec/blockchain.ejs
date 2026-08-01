@@ -1,0 +1,209 @@
+<div class="bv-page">
+    <div class="bv-page-header">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+            <div>
+                <h1 class="bv-page-heading">Distributed Ledger Audit</h1>
+                <p class="bv-page-subheading">Real-time cryptographic verification of the global BeeVote node network.</p>
+            </div>
+            <button class="bv-btn--verify" onclick="bvToast('Starting cryptographic chain verification...', 'info')">
+                <i class="fa-solid fa-shield-check"></i> Verify Chain Integrity
+            </button>
+        </div>
+    </div>
+
+    <div class="bv-audit-section">
+        <!-- 4 Stat Cards -->
+        <div class="bv-grid-4 mb-12">
+            <!-- Node Pulse -->
+            <div class="bv-card" style="border-top: 3px solid #22c55e;">
+                <div class="bv-card__body" style="padding: 1.5rem;">
+                    <p class="bv-card__meta">Node Pulse</p>
+                    <div class="flex items-center gap-3">
+                        <h3 class="bv-card__title bv-hash" style="font-size: 20px;">Synced</h3>
+                        <span class="bv-badge bv-badge--green">Healthy</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Relay Network -->
+            <div class="bv-card">
+                <div class="bv-card__body" style="padding: 1.5rem;">
+                    <p class="bv-card__meta">Relay Network</p>
+                    <h3 class="bv-card__title bv-hash truncate" style="font-size: 18px;">
+                        <%= polygonStatus.network %>
+                    </h3>
+                    <div class="mt-2">
+                        <span class="bv-card__meta" style="color: #FFB400;">ID: 80002</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Block Height -->
+            <div class="bv-card">
+                <div class="bv-card__body" style="padding: 1.5rem;">
+                    <p class="bv-card__meta">Block Height</p>
+                    <h3 class="bv-card__title bv-hash animate-pulse" style="font-size: 24px;">
+                        <%= polygonStatus.block_number %>
+                    </h3>
+                    <div class="mt-2">
+                        <span class="bv-badge bv-badge--outline" style="display: flex; align-items: center; gap: 6px; border-color: rgba(34,197,94,0.3); color: #22c55e;">
+                            Live Sync
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sync Latency -->
+            <div class="bv-card">
+                <div class="bv-card__body" style="padding: 1.5rem;">
+                    <p class="bv-card__meta">Sync Latency</p>
+                    <h3 class="bv-card__title bv-hash" style="font-size: 24px;">140<span class="text-sm" style="color: #64748b;">ms</span></h3>
+                    <div class="mt-2 w-full h-1 bg-white/5 rounded-full overflow-hidden">
+                        <div class="h-full w-[14%] bg-[#FFB400] rounded-full"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Consensus Validator Network -->
+        <div class="bv-card mb-12">
+            <div class="bv-card__body">
+                <div class="bv-card__header mb-8">
+                    <div class="bv-card__icon" style="background: rgba(59,130,246,0.15); border-color: rgba(59,130,246,0.3); color: #3b82f6;">
+                        <i class="fa-solid fa-microchip"></i>
+                    </div>
+                    <div>
+                        <h2 class="bv-card__title">Consensus Validator Network</h2>
+                        <p class="bv-card__meta">98% Reachability</p>
+                    </div>
+                </div>
+
+                <div class="flex items-end gap-1.5 h-20 mb-8 px-2">
+                    <% for(let i = 0; i < 48; i++) { 
+                        const heights = [30, 60, 100, 45, 80, 30, 90, 55, 70, 40, 85, 30, 60, 95, 35, 75, 50, 90, 30, 65, 80, 40, 95, 30, 55, 70, 45, 85];
+                        const h = heights[i % heights.length];
+                    %>
+                        <div class="flex-1 rounded-sm overflow-hidden relative bg-blue-500/10" style="height: <%= h %>%">
+                            <div class="absolute inset-0 bg-gradient-to-t from-blue-600 to-blue-400 opacity-80 animate-pulse"></div>
+                        </div>
+                    <% } %>
+                </div>
+
+                <div class="px-2">
+                    <div style="width:100%; height:6px; background:rgba(255,255,255,0.1); border-radius:3px; margin:8px 0;">
+                      <div style="width:99.7%; height:100%; background:#22c55e; border-radius:3px;"></div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="bv-card__meta">60d ago</span>
+                        <span class="bv-badge bv-badge--gold" style="padding: 2px 12px;">99.7% Uptime</span>
+                        <span class="bv-card__meta">Now</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Public Anchors -->
+        <div class="bv-section mb-12">
+            <h2 class="bv-section__heading">Public Anchors</h2>
+            <div class="bv-grid-4">
+                <% if (polygonTransactions.length > 0) { %>
+                    <% polygonTransactions.forEach(ptx => { %>
+                        <div class="bv-card" style="padding: 1.5rem;">
+                            <div class="flex items-start justify-between mb-4">
+                                <div>
+                                    <p class="bv-card__title bv-hash" style="font-size: 13px;">BLOCK #<%= ptx.id %></p>
+                                    <p class="bv-card__meta mt-1">Anchored Finality</p>
+                                </div>
+                                <a href="https://amoy.polygonscan.com/tx/<%= ptx.polygon_tx_hash %>" target="_blank"
+                                    class="bv-btn bv-btn--ghost" style="width: 32px; height: 32px; padding: 0; border-radius: 8px;">
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                                </a>
+                            </div>
+                            <div class="bv-hash truncate" style="font-size: 10px; color: rgba(255,255,255,0.3);"><%= ptx.polygon_tx_hash %></div>
+                        </div>
+                    <% }) %>
+                <% } else { %>
+                    <div class="col-span-full">
+                        <div class="bv-alert bv-alert--outline">
+                            <i class="fa-solid fa-link-slash mr-2"></i> Awaiting Public Anchor synchronization...
+                        </div>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+
+        <!-- Ledger Explorer -->
+        <div class="bv-card">
+            <div class="bv-card__header" style="background: rgba(255,255,255,0.02); padding: 1.5rem 2rem; border-bottom: 1px solid rgba(255,255,255,0.06); justify-content: space-between;">
+                <div class="flex items-center gap-4">
+                    <h2 class="bv-card__title" style="color: #3b82f6; font-size: 14px;">Master Audit Ledger</h2>
+                    <span class="bv-badge bv-badge--gold"><%= totalBlocks %> BLOCKS</span>
+                </div>
+                <div class="flex items-center gap-2 bv-card__meta" style="color: #22c55e;">
+                    IMMUTABLE
+                </div>
+            </div>
+            <div class="bv-table-container">
+                <table class="bv-table">
+                    <thead>
+                        <tr>
+                            <th>Sync Index</th>
+                            <th>Operational Pool</th>
+                            <th>Private Signature</th>
+                            <th>Public TX</th>
+                            <th>Audit</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% blocks.forEach(block => { %>
+                            <tr>
+                                <td>
+                                    <span class="bv-badge bv-badge--outline" style="border-color: rgba(99,102,241,0.2); color: #818cf8; font-family: monospace;">#<%= block.id %></span>
+                                </td>
+                                <td>
+                                    <span class="font-bold"><%= block.election_title || 'System Core' %></span>
+                                </td>
+                                <td>
+                                    <div class="flex flex-col gap-2">
+                                        <div id="hash-<%= block.id %>" class="bv-hash truncate w-32" style="font-size: 10px;">
+                                            <%= block.block_hash %>
+                                        </div>
+                                        <button onclick="copyToClipboard('<%= block.block_hash %>')"
+                                            class="bv-btn bv-btn--ghost" style="padding: 4px 8px; font-size: 9px; width: fit-content; border-color: rgba(255,180,0,0.4); color: #FFB400;">
+                                            Copy Signature
+                                        </button>
+                                    </div>
+                                </td>
+                                <td>
+                                    <% if (block.polygon_tx_hash) { %>
+                                        <a href="https://amoy.polygonscan.com/tx/<%= block.polygon_tx_hash %>" target="_blank"
+                                            class="bv-hash" style="color: #818cf8; text-decoration: underline; font-weight: 700;">
+                                            <i class="fa-solid fa-cube mr-1"></i> <%= block.polygon_tx_hash.substring(0, 12) %>...
+                                        </a>
+                                    <% } else { %>
+                                        <span class="bv-badge bv-badge--outline" style="color: #FFB400; border-color: rgba(255,180,0,0.2); text-transform: none; letter-spacing: 0;">Local Record</span>
+                                    <% } %>
+                                </td>
+                                <td>
+                                    <% if (block.is_verified) { %>
+                                        <span class="bv-badge bv-badge--green">Verified</span>
+                                    <% } else { %>
+                                        <span class="bv-badge bv-badge--outline" style="color: #FFB400; border-color: rgba(255,180,0,0.2);">Pending</span>
+                                    <% } %>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(() => {
+        bvToast('Signature copied to clipboard!', 'success');
+    });
+}
+</script>

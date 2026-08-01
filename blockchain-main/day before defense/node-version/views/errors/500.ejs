@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>500 - System Failure</title>
+    <link rel="stylesheet" href="/css/beevote.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bv-auth-page">
+    <div class="bv-minimal-card text-center">
+        <div class="bv-card__icon mx-auto mb-6" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; width: 80px; height: 80px; font-size: 2rem;">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h1 class="text-4xl font-black text-white mb-2">500</h1>
+        <p class="bv-card__meta mb-8">Critical System Failure</p>
+        <p class="bv-card__desc mb-10">
+            The server encountered an internal error or misconfiguration and was unable to complete your request.
+        </p>
+        <div class="flex flex-col gap-4">
+            <a href="/" class="bv-btn bv-btn--primary">
+                Return to Safety
+            </a>
+            <button onclick="window.location.reload()" class="bv-btn bv-btn--ghost">
+                Attempt Re-sync
+            </button>
+        </div>
+    </div>
+</body>
+</html>

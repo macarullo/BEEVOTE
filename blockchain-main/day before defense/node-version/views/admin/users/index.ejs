@@ -1,0 +1,119 @@
+<div class="bv-page">
+    <div class="bv-page-header">
+        <h1 class="bv-page-title">Identity Registry</h1>
+        <p>Manage institutional roles and system permissions for all accounts.</p>
+    </div>
+
+    <!-- Filters & Search -->
+    <div class="bv-card mb-8">
+        <div class="bv-card__body">
+            <form action="/admin/users" method="GET" class="flex flex-col md:flex-row gap-4">
+                <div class="flex-1 relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"></i>
+                    <input type="text" name="search" value="<%= search %>" 
+                           placeholder="Search by name or email..." 
+                           class="bv-input w-full pl-11">
+                </div>
+                <div class="w-full md:w-48">
+                    <select name="role" class="bv-input w-full" onchange="this.form.submit()">
+                        <option value="">All Roles</option>
+                        <option value="admin" <%= role === 'admin' ? 'selected' : '' %>>Admin</option>
+                        <option value="comelec" <%= role === 'comelec' ? 'selected' : '' %>>COMELEC</option>
+                        <option value="voter" <%= role === 'voter' ? 'selected' : '' %>>Voter</option>
+                        <option value="judge" <%= role === 'judge' ? 'selected' : '' %>>Judge</option>
+                    </select>
+                </div>
+                <button type="submit" class="bv-btn bv-btn--primary">
+                    <i class="fa-solid fa-filter mr-2"></i> Apply Filters
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Users Table -->
+    <div class="bv-card overflow-hidden">
+        <div class="bv-card__body p-0">
+            <div class="bv-table-container">
+                <table class="bv-table">
+                    <thead>
+                        <tr>
+                            <th>User Identity</th>
+                            <th>Current Role</th>
+                            <th>Institutional Status</th>
+                            <th>Joined</th>
+                            <th class="text-right">Operations</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (users && users.length > 0) { %>
+                            <% users.forEach(u => { %>
+                                <tr>
+                                    <td>
+                                        <div class="flex items-center gap-4">
+                                            <% if (u.avatar_url) { %>
+                                                <img src="<%= u.avatar_url %>" 
+                                                     style="width: 40px; height: 40px; min-width: 40px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(255,255,255,0.1);">
+                                            <% } else { %>
+                                                <div style="width: 40px; height: 40px; min-width: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 11px; color: #94a3b8; background: rgba(255,255,255,0.05);">
+                                                    <%= u.name.substring(0, 2).toUpperCase() %>
+                                                </div>
+                                            <% } %>
+                                            <div>
+                                                <div class="font-bold text-white" style="font-size: 14px;"><%= u.name %></div>
+                                                <div class="bv-card__meta" style="font-size: 10px;"><%= u.email %></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="bv-badge <%= 
+                                            u.role === 'admin' ? 'bv-badge--gold' : 
+                                            (u.role === 'comelec' ? 'bv-badge--blue' : 'bv-badge--outline') 
+                                        %>">
+                                            <%= u.role.toUpperCase() %>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <% if (u.status === 'active') { %>
+                                            <span class="text-green-400 flex items-center gap-2 text-xs font-bold uppercase tracking-widest">
+                                                Operational
+                                            </span>
+                                        <% } else { %>
+                                            <span class="text-red-400 flex items-center gap-2 text-xs font-bold uppercase tracking-widest">
+                                                Suspended
+                                            </span>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <div class="bv-card__meta" style="font-size: 11px;">
+                                            <%= new Date(u.created_at).toLocaleDateString() %>
+                                        </div>
+                                    </td>
+                                    <td class="text-right">
+                                        <div class="flex justify-end gap-2">
+                                            <% if (u.id !== user.id) { %>
+                                                <form action="/admin/users/<%= u.id %>/role" method="POST" class="m-0">
+                                                    <select name="role" onchange="this.form.submit()" class="bv-input py-1 px-2 text-[10px] w-24 bg-white/5">
+                                                        <option value="voter" <%= u.role === 'voter' ? 'selected' : '' %>>Voter</option>
+                                                        <option value="comelec" <%= u.role === 'comelec' ? 'selected' : '' %>>COMELEC</option>
+                                                        <option value="judge" <%= u.role === 'judge' ? 'selected' : '' %>>Judge</option>
+                                                        <option value="admin" <%= u.role === 'admin' ? 'selected' : '' %>>Admin</option>
+                                                    </select>
+                                                </form>
+                                            <% } %>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="5" class="text-center py-20 text-slate-500 italic">
+                                    No institutional identities found matching your criteria.
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
